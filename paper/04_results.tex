@@ -1,0 +1,300 @@
+\section{Main Results}\label{sec:results}
+
+We first bound the exponent of \Cref{eq:exponent} for every model used in
+this paper and say where the limit is known to exist.
+The main result is then a finite-depth crossover for absolute-scale
+noise, followed by the Mallows bounds and the safeguarded ordering
+frontier.
+Proofs are in \Cref{app:proofs}; the technical lemmas they use are stated
+there and referenced.
+Throughout, $\overline{\rho}_b(\mathcal{M})$ and
+$\underline{\rho}_b(\mathcal{M})$ denote the $\limsup$ and $\liminf$ of
+$(\E N_d)^{1/d}$, and $\rho_b(\mathcal{M})$ their common value when the
+limit exists.
+
+\begin{theorem}[Exponent bounds and existence]\label{thm:limit}
+For every search model $\mathcal{M}$ of \Cref{sec:prelim} on $T_{b,d}$
+with iid continuous leaves,
+$\sqrt b\le\underline{\rho}_b(\mathcal{M})\le\overline{\rho}_b(\mathcal{M})\le b$.
+The limit $\rho_b(\mathcal{M})$ exists for perfect ordering ($\sqrt b$),
+random ordering ($R_b$) and $\mathrm{abs}(\sigma)$ ($R_b$, for
+$2\le b\le460$; \Cref{thm:crossover}).
+Under the rank-based models (perfect, random, $\mathrm{mallows}(\theta)$,
+$\mathrm{safe}(\varepsilon,p)$) the law of the search does not depend on
+the continuous leaf law.
+The per-tree exponent satisfies $\E[N_d^{1/d}]\le(\E N_d)^{1/d}$ and
+$\Prob\bigl(N_d^{1/d}\ge t\,(\E N_d)^{1/d}\bigr)\le t^{-d}$ for $t>1$.
+\end{theorem}
+
+\begin{remark}[Attribution and scope]\label{rem:limit}
+The bounds are the Knuth--Moore minimal count and the trivial bound, and
+the two classical limits are those of Knuth and Moore~\cite{knuth1975}
+and Pearl~\cite{pearl1982}.
+Existence is not inherited from the random-ordering case: under a
+value-dependent order, whether a node is reached depends on its value, so
+the subtrees the search reaches are a biased sample, and a
+submultiplicativity argument that ignores this fails
+(\Cref{app:proofs}, after \Cref{lem:branch}).
+For $\mathrm{mallows}(\theta)$ and $\mathrm{safe}(\varepsilon,p)$ we
+therefore state every bound for $\underline{\rho}_b$ and
+$\overline{\rho}_b$ separately; existence of the limit there is open.
+\end{remark}
+
+\begin{proposition}[SCOUT and full alpha-beta]\label{thm:scout}
+For every ordering model, the SCOUT/TEST search of \Cref{sec:prelim}
+satisfies $a^{\mathrm{SCOUT}}_h\le2b\,a^{\mathrm{AB}}_{h-1}$, so its
+exponent is at most that of full alpha-beta under the same ordering
+($\overline{\rho}_b^{\,\mathrm{SCOUT}}\le\overline{\rho}_b^{\,\mathrm{AB}}$),
+and at least $\sqrt b$.
+Under random ordering the two exponents are equal.
+\end{proposition}
+
+\begin{remark}[Attribution and scope]\label{rem:scout}
+Baudet~\cite{baudet1978} showed that deep cut-offs are second order for
+random ordering.
+Here the comparison is one-sided for value-dependent orders: SCOUT can be
+no worse than alpha-beta in the exponent, but under a value-dependent
+order its first child is value-biased and we do not claim the reverse.
+Nothing below depends on SCOUT: every theorem is proved for full
+alpha-beta, which is also the procedure run in the experiments.
+\end{remark}
+
+\begin{theorem}[Finite-depth crossover]\label{thm:crossover}
+Fix $b$ and $\sigma>0$, and let $\mathcal{M}=\mathrm{abs}(\sigma)$ be the
+absolute-noise model.
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{(Mechanism.)} The sibling spread decays geometrically in the
+    height: $S_h\le C_b\,\lambda_b^{\,h}$ for constants $C_b>0$ and
+    $\lambda_b\in(0,1)$, both depending only on $b$ (\Cref{lem:spread}),
+    with the matching lower bound $S_h\ge c_b\,\lambda_b^{\,h}$ for $h$
+    large.
+  \item \emph{(Crossover height.)} Write
+    $h_\sigma\defeq\min\{h\ge1: S_h<\sigma\}$, the height at which the fixed
+    noise $\sigma$ becomes comparable to the sibling spread.
+    Then
+    \[
+      h_\sigma
+      =\frac{\log(1/\sigma)}{\log(1/\lambda_b)}+O(1)
+      =\Theta(\log(1/\sigma)),
+    \]
+    independent of the tree depth $d$.
+  \item \emph{(Crossover.)} For every $b$,
+    $\overline{\rho}_b(\mathrm{abs}(\sigma))\le R_b$.
+    If moreover $\lambda_bR_b<\sqrt b$---which holds for every
+    $2\le b\le460$ and fails at $b=461$---then there is
+    $H_\sigma=h_\sigma+O_b(1)$ such that, for every $d\ge H_\sigma$,
+    \begin{equation}\label{eq:crossrate}
+      \tfrac12\,b^{\lfloor H_\sigma/2\rfloor}\,a^{U}_{d-H_\sigma}
+      \ \le\ \E N_d\ \le\
+      \tfrac32\,b^{H_\sigma}\,a^{U}_{d-H_\sigma},
+    \end{equation}
+    where $a^{U}_n$ is the expected random-ordering leaf count at depth
+    $n$; in particular $\rho_b(\mathrm{abs}(\sigma))=R_b$ for every
+    $\sigma>0$, the limit existing.
+\end{enumerate}
+\end{theorem}
+
+\Cref{eq:crossrate} is the rate of the crossover: the top
+$d-H_\sigma$ plies cost what random ordering costs, up to a factor in
+$[\tfrac12,\tfrac32]$, and the bottom $H_\sigma=\Theta(\log(1/\sigma))$
+plies, where the noise is small against the spread, contribute a factor
+between $\tfrac12b^{\lfloor H_\sigma/2\rfloor}$ and $\tfrac32b^{H_\sigma}$.
+So $\log(\E N_d)^{1/d}$ differs from the random-ordering value
+$\log(a^U_{d-H_\sigma})^{1/d}$ by $O(\log(1/\sigma)/d)$, and the
+crossover completes as $d\to\infty$ at that rate.
+
+\begin{remark}[Attribution]\label{rem:crossover}
+The spread decay of part (a) is proved in \Cref{lem:spread}: the CDF
+of the level value at height $2k$ is the $k$-fold iterate of the
+two-ply map $f_b$, and the limit is given by Theorem~1 in
+Ali Khan, Devroye and Neininger~\cite{akn2005}; the uniform $L^2$ bound
+on the rescaled gap $\xi_b^k(W_{b^{2k}}-q_b)$ is proved from the
+tail-sum formula, the small-argument decay $f_b^{\,j}(s)\le
+C_be^{-c_bb^j}$ and the rescaled-distance bound, and the non-degeneracy
+of the limit yields the matching lower bound.
+The rest of the proof is new: stretched-exponential tails of the level
+values (\Cref{lem:tails}), the near-uniformity of the noisy order
+(\Cref{lem:rank}, a Gaussian-polytope total-variation estimate), and a
+frontier comparison (\Cref{lem:frontier}) that switches the orders from
+noisy to uniform one level at a time, keeping the orders above each
+switched level uniform so that whether a node is reached is independent
+of its subtree.
+The only external input to (c) is Pearl's random-ordering
+limit~\cite{pearl1982}.
+The hypothesis $\lambda_bR_b<\sqrt b$ is needed only for the lower half
+of (c), where the worst-case certificate bound is used to compare
+random-ordering costs at different depths; it was checked numerically for
+every integer $2\le b\le460$ (\Cref{app:proofs}).
+\end{remark}
+
+\begin{corollary}[Absolute versus rank-scale ordering quality]\label{cor:dichotomy-abs}
+Fix $2\le b\le460$.
+\begin{enumerate}[label=(\roman*)]
+  \item The map $\sigma\mapsto\rho_b(\mathrm{abs}(\sigma))$ equals $R_b$ on
+    $(0,\infty)$ (\Cref{thm:crossover}(c)) and $\sqrt b$ at $\sigma=0$
+    (perfect ordering), so it is discontinuous at the single point
+    $\sigma=0$, dropping from $R_b$ to $\sqrt b$.
+  \item The Mallows exponent satisfies
+    $\overline{\rho}_b(\theta)\to\sqrt b$ as $\theta\to\infty$
+    (\Cref{thm:mallows}(iii)): near-perfect ordering quality on the rank
+    scale gives a near-perfect exponent.
+\end{enumerate}
+Part (ii) holds for every $b$.
+\end{corollary}
+
+Near-perfect ordering thus means opposite things on the two scales.
+On the value scale, however small the noise, the exponent is the
+random-ordering value; on the rank scale it is close to $\sqrt b$.
+
+\begin{conjecture}[The rank-scale interior]\label{conj:dichotomy}
+For every $b$ and every $\theta\in[0,\infty)$ the Mallows exponent
+$\rho_b(\theta)$ exists, and $\theta\mapsto\rho_b(\theta)$ is continuous
+on $[0,\infty)$ with values in $[\sqrt b,R_b]$.
+\end{conjecture}
+
+\begin{remark}[Status, and the scale-relative probe]\label{rem:dichotomy}
+The absolute side is proved (\Cref{thm:crossover},
+\Cref{cor:dichotomy-abs}(i)), and so are the two ends of the rank side:
+$\rho_b(0)=R_b$ and the continuity at $\theta=\infty$
+(\Cref{thm:mallows}).
+What remains open is the interior of the Mallows family, which is the
+implementable scale-free model: its order can be sampled from the ranks
+of heuristic scores.
+The scale-relative model $\mathrm{scale}(\sigma)$ of \Cref{sec:prelim}
+is a \emph{probe}, not a candidate ordering rule: it needs the spread of
+the true values at every level.
+We use it only at finite depth (E1, E1x), to see whether noise that
+shrinks with the spread keeps the exponent near $\sqrt b$
+(\Cref{sec:experiments}).
+\end{remark}
+
+\begin{theorem}[Mallows bounds]\label{thm:mallows}
+Let $\eta_b(\theta)\defeq1-1/Z_b(\theta)$, where
+$Z_b(\theta)=\sum_\pi e^{-\theta d(\pi,\pi_0)}$ is the Mallows normaliser
+(it does not depend on the values), and let $r_b(\eta)$ be the spectral
+radius of the $3\times3$ role matrix $M_b(\eta)$ of
+\Cref{lem:nearperfect}.
+\begin{enumerate}[label=(\roman*)]
+  \item For every $\theta\ge0$,
+    $\sqrt b\le\underline{\rho}_b(\theta)\le\overline{\rho}_b(\theta)
+    \le\min\bigl(b,\,r_b(\eta_b(\theta))\bigr)$.
+  \item $\rho_b(0)=R_b$, the limit existing.
+  \item $\lim_{\theta\to\infty}\overline{\rho}_b(\theta)=
+    \lim_{\theta\to\infty}\underline{\rho}_b(\theta)=\sqrt b$, with
+    $\overline{\rho}_b(\theta)-\sqrt b=O(e^{-\theta/(b(b-1))})$.
+  \item $\overline{\rho}_b(\theta)<R_b$ for every $\theta>\theta^*_b$, where
+    $\theta^*_2=2\ln(3+2\sqrt5)\approx4.022$,
+    $\theta^*_3\approx13.14$ and $\theta^*_4\approx29.11$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Attribution and status]\label{rem:mallows}
+The endpoints are prior results recovered as limits of the parameter
+($\theta=0$ is Pearl's random ordering~\cite{pearl1982};
+$\theta\to\infty$ is the Knuth--Moore minimal tree~\cite{knuth1975}), but
+the limit $\theta\to\infty$ does not follow from the minimal tree alone:
+for each fixed $\theta$ the order is imperfect at a positive fraction of
+the nodes at every depth, and the limits in $d$ and $\theta$ must be
+exchanged.
+\Cref{lem:nearperfect} does this with a three-role recursion (exact, cut
+and all nodes) whose spectral radius tends to $\sqrt b$ as the per-node
+error probability tends to $0$.
+The same recursion gives the upper bound (i), which is below $R_b$ beyond
+the thresholds of (iv).
+For $0<\theta\le\theta^*_b$ the sandwich
+$\overline{\rho}_b(\theta)\le R_b$ is not proved; it follows from the
+monotonicity of \Cref{conj:mono}, which the E2 curve supports at depth
+$14$ (\Cref{sec:experiments}).
+\end{remark}
+
+\begin{corollary}[The $b=2$ case]\label{cor:b2}
+For $b=2$ the Mallows model has a closed two-permutation structure: the order
+is the perfect (best-first) order with probability
+$q(\theta)=1/(1+e^{-\theta/2})$ and the worst order otherwise, where the
+exponent $1/2$ is the prefix-overlap distance between the two orders.
+The two endpoints are the closed forms $R_2=\varphi=(1+\sqrt5)/2$ (the golden
+ratio, since $\xi_2=1/\varphi$) and $\sqrt{2}$.
+The intermediate exponent is a function $\rho_2(q)$ of $q\in[0,1]$, the
+probability of the best-first order; the Mallows family covers
+$q\in[\tfrac12,1)$.
+\end{corollary}
+
+\begin{remark}[Status]\label{rem:b2}
+This is a corollary, not a headline: the $b=2$ case is the one most likely to
+exist as folklore, and the closed form we claim is the endpoint
+identification ($R_2=\varphi$) and the two-permutation reduction, not a novel
+closed form for the intermediate value.
+\end{remark}
+
+\begin{proposition}[Large-$b$ asymptotics]\label{prop:largeb}
+As $b\to\infty$, the random-ordering endpoint satisfies
+$R_b=(b/\log b)(1+o(1))$, while the perfect-ordering endpoint is $\sqrt{b}$.
+In particular the ratio of the two endpoints, $R_b/\sqrt{b}\sim\sqrt{b}/\log b$,
+diverges: the room that move ordering has to change the exponent grows with
+the branching factor.
+\end{proposition}
+
+\begin{theorem}[Safeguarded ordering]\label{thm:safeguard}
+Let $R(\varepsilon,p)$ be the exponent of the safeguarded model
+$\mathrm{safe}(\varepsilon,p)$ of \Cref{sec:prelim}, and
+$\overline{R}$ its $\limsup$ version.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{(Consistency.)} $R(0,0)=\sqrt{b}$: with no mixing and no
+    corruption the advice is the perfect order and the exponent is the
+    Knuth--Moore value.
+  \item \emph{(Nullification.)} $R(1,p)=R_b$ for every $p$: full mixing
+    replaces the advice by a uniform random order at every node, so the
+    exponent is the random-ordering value, corrupted or not.
+  \item \emph{(Graceful degradation.)}
+    $\overline{R}(\varepsilon,p)\le r_b\bigl(1-(1-\varepsilon)(1-p)
+    -\varepsilon/b!\bigr)\le r_b(\varepsilon+p)$ for $\varepsilon+p\le1$,
+    so $\overline{R}(\varepsilon,p)\to\sqrt b$ as
+    $(\varepsilon,p)\to(0,0)$, at rate $O(\varepsilon+p)$.
+  \item \emph{(The case $b=2$.)} For $b=2$ the safeguarded model is the
+    two-permutation model of \Cref{cor:b2} with
+    $q=\varepsilon/2+(1-\varepsilon)(1-p)$, so
+    $R(\varepsilon,p)=\rho_2(q)$.
+    For fixed $p$, $q$ moves linearly from $1-p$ at $\varepsilon=0$ to
+    $\tfrac12$ at $\varepsilon=1$; in particular
+    $R(\varepsilon,\tfrac12)=R_2$ for every $\varepsilon$.
+\end{enumerate}
+The full frontier $R(\varepsilon,p)$ is measured in \Cref{sec:experiments}
+(E4, E4d).
+\end{theorem}
+
+\begin{remark}[Attribution and status]\label{rem:safeguard}
+The naive statement is trivial: worst-case adversarial advice gives $b^d$, no
+better than plain minimax, so the content is in the \emph{safeguarded} scheme.
+Parts (i) and (ii) are the two endpoints, recovered from the classical
+results; part (iii) is the robustness counterpart of consistency in the
+algorithms-with-predictions sense, and it follows from
+\Cref{lem:nearperfect}.
+Part (iv) is the one-dimensional account of the frontier at $b=2$: the
+mixing weight acts only through $q$.
+If $\rho_2$ is decreasing in $q$ (\Cref{conj:mono}), the frontier is
+increasing in $\varepsilon$ for $p<\tfrac12$, flat at $p=\tfrac12$, and
+\emph{decreasing} for $p>\tfrac12$, where the corrupted advice is worse
+than random order and mixing in random order improves the search.
+The measured frontier, to our knowledge the first consistency/robustness
+frontier of this kind for a pruning search (\Cref{sec:related}), has
+exactly this shape (\Cref{sec:experiments}).
+\end{remark}
+
+\begin{conjecture}[Strict monotonicity]\label{conj:mono}
+The Mallows exponent $\rho_b(\theta)$ is strictly decreasing in $\theta$ on
+$(0,\infty)$, interpolating between $R_b$ and $\sqrt{b}$; for $b=2$,
+$\rho_2(q)$ is strictly decreasing in $q$ on $[0,1]$.
+In particular $\rho_b(\theta)\le R_b$ for every $\theta\ge0$.
+\end{conjecture}
+
+\begin{remark}[Status]\label{rem:mono}
+The bounds and both ends are proved (\Cref{thm:mallows}); what
+blocks a proof of the interior is that the per-node cost is not monotone
+in the order's quality in any simple sense: moving a higher-valued child
+earlier tightens the window of the child it overtakes and loosens its
+own, and the net effect depends on how a subtree's deep cut-off savings
+vary with its value (\Cref{app:proofs}).
+The conjecture is supported by the decreasing measured E2 curve and by
+the rerun E4/E4d frontier, which is monotone in $q$ at every $p$
+(\Cref{sec:experiments}).
+\end{remark}

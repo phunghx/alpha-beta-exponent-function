@@ -1,0 +1,1237 @@
+%=======================================================================
+%  Appendix A -- Proofs
+%  One proof environment per result of Section 4, in the order stated.
+%  Machinery first (window monotonicity, rank invariance, the
+%  certificate bound, the position-value correlation lemma), then the
+%  exponent bounds, the one-sided SCOUT comparison, the finite-depth
+%  crossover (spread decay, tails, near-uniformity, frontier
+%  comparison), the near-best-first role recursion behind the Mallows
+%  and safeguarded results.
+%  Revision 2026-12-08 (simulated review 2): lem:cost, claim:nb and the
+%  Mallows coupling were removed (lem:cost compared the wrong
+%  quantities; claim:nb(i) was false; the coupling was unproved); the
+%  submultiplicativity existence argument was withdrawn (selection bias
+%  of the reached frontier).  See RESPONSE_pearl_sim.md.
+%=======================================================================
+\section{Proofs}\label{app:proofs}
+
+We collect the machinery first and then prove the results in the order of \Cref{sec:results}.
+Throughout, the tree is the uniform $b$-ary tree of \Cref{def:model} with
+iid continuous leaves, the search is depth-first alpha-beta with the
+window discipline of \Cref{def:cost}, and the ordering model $\mathcal{M}$
+is any of perfect, random, $\mathrm{abs}(\sigma)$, $\mathrm{scale}(\sigma)$,
+$\mathrm{mallows}(\theta)$ or $\mathrm{safe}(\varepsilon,p)$.
+A node is \emph{searched} when the recursion reaches it; its
+\emph{children are examined in its order}, and the running window is
+updated as in \Cref{def:cost}.
+
+\subsection{Machinery}
+
+\paragraph{Window monotonicity.}
+The first fact is that a windowed search is monotone in its window: a
+narrower window never reads more leaves.
+
+\begin{lemma}[Window monotonicity]\label{lem:mono}
+Fix the tree, the ordering rule and a node $v$ of height $h$, and let
+$L_v(a,b)$ be the number of leaves read by the windowed search of $v$ with
+window $[a,b)$.
+If $[a,b)\subseteq[a',b')$ then $L_v(a,b)\le L_v(a',b')$.
+\end{lemma}
+
+\begin{proof}
+The answer of the windowed search of $v$ with window $[a,b)$ is one of
+fail-low ($V(v)\le a$), the exact value $V(v)\in(a,b)$, or fail-high
+($V(v)\ge b)$; call it $f_{a,b}(v)$.
+The search is a correct depth-first procedure: it stops exactly when the
+answer $f_{a,b}(v)$ is determined by the leaves it has read, and the leaves
+are read in the order fixed by the tree and the ordering rule.
+If $[a,b)\subseteq[a',b')$ then $f_{a,b}$ refines $f_{a',b'}$: every answer
+of $f_{a,b}$ determines a unique answer of $f_{a',b'}$ (fail-low stays
+fail-low since $a\le a'$; an exact value stays exact with the same value
+since $(a,b)\subseteq(a',b')$; fail-high stays fail-high since $b\ge b'$).
+Hence, on any fixed set of leaf values, the wide answer $f_{a',b'}(v)$
+becomes determined no earlier than the narrow answer $f_{a,b}(v)$.
+Inducting on $h$ and applying the same argument to the child searches
+(which are run on the same tree and ordering, with the child windows of the
+narrow search contained in those of the wide search because the narrow
+running bound dominates the wide one at a MAX node, symmetrically at a MIN
+node, and the narrow cut-off bar is no higher), the narrow search reads no
+more leaves at $v$ than the wide search does.
+\end{proof}
+
+A direct corollary is that a \emph{test}---the boolean search that decides
+whether $V(v)$ exceeds a threshold $\tau$, i.e.\ the zero-width window
+$[\tau,\tau]$---reads no more leaves than any windowed search of $v$ whose
+window contains $\tau$.
+Two further facts about the window discipline are used throughout.
+First, a reached node $u$ with window $W_u=[\alpha,\beta)$ returns to its
+parent a value whose clamp to $W_u$ is $\min(\max(V(u),\alpha),\beta)$,
+whatever the order inside its subtree, and the parent uses the return
+only through that clamp; so the route of the search outside the subtree
+of $u$ depends on the subtree only through $V(u)$.
+Second, whether $u$ is reached, and its window, are decided before any
+leaf of its subtree is read.
+
+\paragraph{Rank invariance and the certificate bound.}
+Call an ordering model \emph{rank-based} if the order at every node is a
+function of the ranks of the children's values and of randomness that is
+independent of the tree.
+Perfect, random, $\mathrm{mallows}(\theta)$ and
+$\mathrm{safe}(\varepsilon,p)$ are rank-based; $\mathrm{abs}(\sigma)$ and
+$\mathrm{scale}(\sigma)$ are not, since they add noise on the value scale.
+
+\begin{lemma}[Rank invariance]\label{lem:rankinv}
+Under a rank-based model, the law of the set of leaves read by the
+full-window search of a tree whose leaves are iid with a continuous law
+does not depend on that law.
+In particular the expected number of leaves read equals $a_d=\E N_d$ of
+the iid-uniform tree $T_{b,d}$.
+\end{lemma}
+
+\begin{proof}
+With the window $(-\infty,\infty)$ at the root, every window bound below
+the root is a leaf value, and every decision of the search---a cut-off, a
+running-bound update, and, under a rank-based model, the order at a
+node---compares two leaf values.
+The set of leaves read is therefore a function of the rank vector of the
+leaves and of the ordering randomness.
+For iid leaves with a continuous law the rank vector is uniform over all
+permutations and independent of the ordering randomness, whatever the
+law.
+\end{proof}
+
+\begin{observation}[Certificate bound]\label{obs:cert}
+Under any ordering, a windowed search of a node of height $j$ reads at
+least $b^{\lfloor j/2\rfloor}$ leaves.
+\end{observation}
+
+\begin{proof}
+The search stops only when its outcome (fail-low, exact value or
+fail-high) is determined by the leaves read.
+A one-sided outcome, such as $V(v)\le\alpha$ at a MAX node, is determined
+only by a set of leaves that contains a one-sided certificate: all
+children at the nodes of one player and one child at the nodes of the
+other, which has $b^{\lceil j/2\rceil}$ or $b^{\lfloor j/2\rfloor}$ leaves
+according to the parity; an exact value needs a certificate of each
+side.
+This is the counting of Knuth and Moore~\cite{knuth1975}.
+\end{proof}
+
+\paragraph{Obligation 1: the position-value correlation lemma.}
+Under a biased order the children that are actually examined are
+value-biased, so their subtree costs are not the unconditional average.
+The classical decomposition must be redone with the bias carried
+explicitly; the following lemma is that redo.
+
+\begin{lemma}[Position-value correlation]\label{lem:local}
+Let $v$ be a MAX node of height $h$ with window $[a,b)$, children
+$c_1,\dots,c_b$ examined in an order $\pi$ that may depend on the child
+values $V_1,\dots,V_b$ and on independent randomness.
+Write $A_0=a$ and, for $i\ge1$, $A_i=\max(A_{i-1},\min(V_i,b))$; let $K$ be
+the number of children examined ($K=b$ unless some child returns
+fail-high, in which case $K$ is its index).
+Then, conditional on $(V_1,\dots,V_b,\pi)$, the expected number of leaves
+read in the subtree of $v$ is
+\begin{equation}\label{eq:local}
+  \sum_{i=1}^{K} m_{h-1}\bigl(V_i;\, A_{i-1},\, b\bigr),
+\end{equation}
+where $m_{h-1}(v';\alpha,\beta)$ is the expected cost of a windowed search
+of a fresh node of height $h-1$ (the opposite type) with window
+$[\alpha,\beta)$, given that its value is $v'$.
+In particular the running bounds $A_i$ and the scan length $K$ are
+deterministic functions of $(V_1,\dots,V_b,\pi)$, and the cost of the
+subtree of $c_i$, given $V_i$ and the window $[A_{i-1},b)$, is the same as
+that of a fresh node of height $h-1$ with that window.
+The MIN case is symmetric.
+\end{lemma}
+
+\begin{proof}
+By the correctness of alpha-beta, the search of $v$ examines exactly the
+children $c_1,\dots,c_K$ in order, and the window given to $c_i$ is
+$[A_{i-1},b)$.
+The return of the windowed search of $c_i$ with window $[A_{i-1},b)$ is
+$A_{i-1}$ on fail-low ($V_i\le A_{i-1}$) and $V_i$ otherwise, so in all
+cases $A_i=\max(A_{i-1},\min(V_i,b))$; the scan length $K$ is the first
+index at which a child returns fail-high (so $V_i\ge b$) or $b$.
+Thus $(A_0,\dots,A_K,K)$ is a deterministic function of
+$(V_1,\dots,V_b,\pi)$.
+The subtrees of $c_1,\dots,c_b$ are mutually independent given their root
+values (the leaves are iid and the ordering randomness is independent
+across subtrees), so conditional on $(V_1,\dots,V_b,\pi)$ the leaf counts
+$L_{c_i}(A_{i-1},b)$ are independent, each with mean
+$m_{h-1}(V_i;A_{i-1},b)$, and summing over the examined children gives
+\Cref{eq:local}.
+\end{proof}
+
+\Cref{lem:local} is the redo of Pearl's decomposition: in the
+random-ordering case $\pi$ is uniform and independent of
+$(V_1,\dots,V_b)$, so $K$ and the $A_i$ depend on the values only through
+exchangeable symmetric functions and one integrates over $\pi$ to obtain a
+recursion in the window probabilities.
+Under a value-dependent order the dependence is carried explicitly through
+$(V_1,\dots,V_b,\pi)$, which is the bias the classical argument does not
+see.
+
+The same decomposition holds for Pearl's SCOUT/TEST search.
+There the first child is evaluated in full---a full-window pruned
+alpha-beta search of the child's subtree, not a leaf-by-leaf minimax
+evaluation---and each later child is first \emph{tested} (a zero-width
+window at the running value) and evaluated in full only when the test
+passes; with running value
+$v_i=\max(v_{i-1},V_i)$ (so $v_0$ is the parent's window bound), the cost
+of $v$ conditional on $(V_1,\dots,V_b,\pi)$ is
+\begin{equation}\label{eq:scoutlocal}
+  \mathrm{Eval}_{h-1}(V_1)
+  \;+\;\sum_{i=2}^{b}\Bigl[\,Z_{h-1}(V_i;\,v_{i-1})
+  \;+\;\mathbf{1}\{V_i>v_{i-1}\}\,\mathrm{Eval}_{h-1}(V_i)\Bigr],
+\end{equation}
+where $\mathrm{Eval}_{h-1}(v')$ is the expected full-evaluation cost of a
+fresh node of height $h-1$ with value $v'$ and $Z_{h-1}(v';\tau)$ is the
+expected cost of the zero-width test of such a node at threshold $\tau$.
+The running values $v_i$ are again a deterministic function of
+$(V_1,\dots,V_b)$, and the subtrees are independent given their values.
+
+\paragraph{Obligation 3: exponent bounds and existence.}
+The exponent is bracketed for every model by the certificate bound and
+the trivial bound.
+
+\begin{lemma}[Exponent bounds]\label{lem:branch}
+For every ordering model $\mathcal{M}$ and every $d\ge1$,
+$\km(b,d)\le\E N_d\le b^{d}$.
+Consequently
+$\sqrt b\le\underline{\rho}_b(\mathcal{M})\le\overline{\rho}_b(\mathcal{M})\le b$.
+\end{lemma}
+
+\begin{proof}
+The root is searched with the full window, so the search determines the
+exact root value and reads a certificate of each side; the smallest such
+union has $\km(b,d)$ leaves~\cite{knuth1975} (\Cref{obs:cert}).
+No search reads more than all $b^d$ leaves.
+Since $\km(b,d)\ge b^{d/2}$, taking $d$-th roots gives the bounds.
+\end{proof}
+
+\paragraph{Why existence is not proved in general.}
+A submultiplicativity argument suggests itself: split the search of
+$T_{b,d+d'}$ at height $d'$, bound the cost of every reached height-$d'$
+node by the full-window cost of its subtree, and apply Fekete's lemma.
+The step that fails is the expectation of that bound.
+Whether a height-$d'$ node is reached depends on its value, and its value
+is a function of its own subtree, so the reached subtrees are a biased
+sample and their expected cost need not be $a_{d'}$.
+We therefore prove existence only where we identify the limit: perfect
+ordering ($\sqrt b$, \cite{knuth1975}), random ordering ($R_b$,
+\cite{pearl1982}), and $\mathrm{abs}(\sigma)$ ($R_b$, for
+$2\le b\le460$, \Cref{thm:crossover}).
+For $\mathrm{mallows}(\theta)$ and $\mathrm{safe}(\varepsilon,p)$ our
+bounds are stated for $\underline{\rho}_b$ and $\overline{\rho}_b$
+separately.
+The comparison of \Cref{lem:frontier} below avoids the selection bias by
+keeping the orders above the split uniform, so that whether a node is
+reached is independent of its subtree.
+
+\paragraph{The per-tree exponent.}
+The experiments report the per-tree exponent $N_d^{1/d}$.
+Two facts relate it to $(\E N_d)^{1/d}$.
+By Jensen's inequality ($x\mapsto x^{1/d}$ is concave),
+$\E\bigl[N_d^{1/d}\bigr]\le(\E N_d)^{1/d}$.
+By Markov's inequality, for every $t>1$,
+$\Prob\bigl(N_d^{1/d}\ge t\,(\E N_d)^{1/d}\bigr)\le t^{-d}$.
+So the per-tree exponent exceeds the expected-count exponent only with
+exponentially small probability; that the two have the same limit is not
+proved here, and the random-ordering control of
+\Cref{sec:experiments} measures the combined finite-depth bias of the
+estimator.
+
+\subsection{Exponent bounds and existence}
+
+\begin{proof}[Proof of \Cref{thm:limit}]
+The bounds are \Cref{lem:branch}.
+The limit exists and equals $\sqrt b$ under perfect ordering, because
+$\E N_d=\km(b,d)$~\cite{knuth1975}; it exists and equals $R_b$ under
+random ordering~\cite{pearl1982}; and it exists and equals $R_b$ under
+$\mathrm{abs}(\sigma)$ for $2\le b\le460$ by \Cref{thm:crossover}(c).
+Leaf-law invariance for rank-based models is \Cref{lem:rankinv}.
+The statements on the per-tree exponent are the two inequalities of the
+preceding paragraph.
+\end{proof}
+
+\subsection{SCOUT and full alpha-beta}
+
+\begin{proof}[Proof of \Cref{thm:scout}]
+Fix the tree and the orders at every node.
+At a node $v$ of height $h$, SCOUT evaluates its first child in full, and
+each later child $c$ is tested (a zero-width window) and evaluated in
+full if the test passes; the full evaluation is the full-window
+alpha-beta search of the child (\Cref{sec:prelim}).
+Write $\mathrm{Full}(c)$ for the number of leaves read by the full-window
+alpha-beta search of the subtree of $c$.
+By \Cref{lem:mono}, a test of $c$ reads at most $\mathrm{Full}(c)$
+leaves, so the leaves read by SCOUT at $v$ number at most
+\[
+  \sum_{c\text{ child of }v}\bigl(\mathrm{Full}(c)+\mathrm{Full}(c)\bigr)
+  \;=\;2\sum_{c\text{ child of }v}\mathrm{Full}(c).
+\]
+The right-hand side sums over \emph{all} children, so it does not depend
+on the order at $v$, and each subtree is a fresh tree of height $h-1$
+whose internal orders are drawn from $\mathcal{M}$; hence its expectation
+is $2b\,a^{\mathrm{AB}}_{h-1}$, with no selection bias, and
+$a^{\mathrm{SCOUT}}_h\le2b\,a^{\mathrm{AB}}_{h-1}$.
+Taking $h$-th roots gives
+$\overline{\rho}_b^{\,\mathrm{SCOUT}}\le\overline{\rho}_b^{\,\mathrm{AB}}$.
+SCOUT determines the exact value of the root, so it also reads at least
+$\km(b,h)$ leaves (\Cref{obs:cert}) and
+$\underline{\rho}_b^{\,\mathrm{SCOUT}}\ge\sqrt b$.
+Under random ordering the first child is a uniformly random child,
+independent of the values, so
+$a^{\mathrm{SCOUT}}_h\ge\E\,\mathrm{Full}(c_{\pi(1)})
+=a^{\mathrm{AB}}_{h-1}$, and the two exponents coincide (both are $R_b$).
+Under a value-dependent order the first child is value-biased, and we do
+not claim the reverse inequality.
+\end{proof}
+
+\subsection{The finite-depth crossover}
+
+The mechanism of the crossover is the geometric decay of the sibling
+spread.
+
+\begin{observation}[Level values are root values of fresh trees]\label{obs:level}
+Under \Cref{def:model}, the value of a node of height $h$ is distributed
+as the root value of a fresh $b$-ary tree of height $h$ with the same
+parity convention (the leaves of the subtree are a disjoint set of iid
+leaves), and the values of all nodes of a fixed level are mutually
+independent.
+In particular $S_h$, the standard deviation of the node values over all
+nodes of height $h$, is the standard deviation of the root value of a
+fresh $b$-ary tree of height $h$, and depends only on $b$ and $h$
+(the parity of the subtree root is immaterial: the value of the
+$\wedge$-rooted tree is distributed as $1$ minus the value of the
+$\vee$-rooted tree, by complement symmetry of the iid continuous
+leaves, so the two have the same spread).
+Conversely, the \emph{within-node} spread at height $h$---the standard
+deviation of the values of the $b$ children of a fixed node of height
+$h$---equals the \emph{between-node} spread $S_{h-1}$ of level $h-1$:
+those children are nodes of height $h-1$ on disjoint subtrees with
+independent leaves, each distributed as the root value of a fresh
+$b$-ary tree of height $h-1$, hence of spread $S_{h-1}$ by the preceding
+paragraph.
+\end{observation}
+
+\begin{lemma}[Sibling spread decays geometrically]\label{lem:spread}
+Under \Cref{def:model}, $S_h\le C_b\,\lambda_b^{\,h}$ for constants
+$C_b>0$ and $\lambda_b\in(0,1)$, both depending only on $b$.
+\end{lemma}
+
+\begin{proof}
+Write $W_{b^h}$ for the root value of a fresh $b$-ary tree of height
+$h$ with iid $\mathrm{U}[0,1]$ leaves; by \Cref{obs:level},
+$S_h^2=\Var(W_{b^h})$.
+
+\emph{Even heights.}
+Let $f_b(x)=\bigl(1-(1-x)^b\bigr)^b$ be the two-ply operator on the
+CDF scale: a $\vee$ of $b$ $\wedge$'s maps the CDF $F$ of the level
+value two plies below to $f_b(F)$ (the other parity, a $\wedge$ of
+$\vee$'s, is the complement $1-f_b(1-x)$, with the same fixed-point
+structure and the same spreads; throughout we may assume the
+$\vee$-rooted parity).
+The CDF of the level value at height $2k$ is therefore $f_b^{\,k}$
+(the $k$-fold iterate).
+The function $f_b$ has a unique fixed point $q_b\in(0,1)$ and
+$\xi_b:=f_b'(q_b)$ satisfies $\xi_b\in(1,b^2)$~\cite[Lemma~2]{akn2005}.
+The tree of \Cref{def:model} is the tree model of
+Ali Khan, Devroye and Neininger~\cite{akn2005}, whose Theorem~1 states
+that, with $n=b^{2k}$ and $\alpha=\log\xi_b/\log(b^2)$,
+$n^{\alpha}\bigl(F_V(W_n)-q_b\bigr)$ converges in distribution to a
+non-degenerate limit as $k\to\infty$; for $\mathrm{U}[0,1]$ leaves the
+probability integral transform $F_V$ is the identity and $n^{\alpha}
+=\xi_b^{\,k}$, so
+\[
+  \xi_b^{\,k}\bigl(W_{b^{2k}}-q_b\bigr)\ \xrightarrow{\;k\to\infty\;}
+  \ \mathcal{W}_b
+  \qquad\text{in distribution.}
+\]
+The CDF of $W_{b^{2k}}$ is $f_b^{\,k}$, so $W_{b^{2k}}$ is distributed as
+$g_b^{\,k}(U)$, where $g_b=f_b^{-1}$ and $U\sim\mathrm{U}[0,1]$.
+The equation $f_b(x)=x$ is equivalent to
+$(1-x)^b=1-x^{1/b}$, and the difference has no zeros other than
+$0,q_b,1$: its derivative vanishes only where
+$x^{b-1}(1-x)^{b(b-1)}=b^{-2b}$, and the left-hand side is single-humped
+on $(0,1)$, so by Rolle's theorem the difference has at most three
+zeros; near $0$ it is $\approx x^{1/b}-bx>0$, and with $x=1-\varepsilon$
+near $1$ it is $\approx\varepsilon^{b}-\varepsilon/b<0$.
+Hence $f_b(x)<x$ on $(0,q_b)$ and $f_b(x)>x$ on $(q_b,1)$; the inverse
+then satisfies $g_b(u)>u$ for $u<q_b$ (else
+$u=f_b(g_b(u))\le f_b(u)<u$) and $g_b(u)<u$ for $u>q_b$, so the
+iterates of $g_b$ starting below $q_b$ increase monotonically toward
+$q_b$ without overshooting it.
+Write $Y_k\defeq\xi_b^{\,k}(W_{b^{2k}}-q_b)$.
+As displayed above, $Y_k\xrightarrow{d}\mathcal{W}_b$; it remains to
+show that the second moments are uniformly bounded.
+Choose $s_b\in(0,q_b)$ close enough to $q_b$ that
+$f_b'(s_b)>1$.
+Two elementary estimates are used below.
+Throughout, $z_b\defeq1-(b+1)^{-1/b}$; the logarithmic derivative
+$\tfrac{d}{dx}\ln f_b'(x)
+=(b-1)\bigl((b+1)(1-x)^b-1\bigr)/\bigl((1-x)\bigl(1-(1-x)^b\bigr)\bigr)$
+shows that $f_b'$ increases on $(0,z_b)$ and decreases on
+$(z_b,1)$.
+\emph{(i) Small-argument decay.}
+Bernoulli's inequality gives $f_b(x)\le b^{\,b}x^{\,b}$ on $[0,1]$;
+write $L_j\defeq\ln\bigl(1/f_b^{\,j}(s_b)\bigr)$, the bound gives
+$L_{j+1}\ge bL_j-b\ln b$.
+Since the only fixed points of $f_b$ are
+$0,q_b,1$, the iterates $f_b^{\,j}(s_b)$ decrease to $0$
+($f_b(x)<x$ on $(0,q_b)$); let $j_0$ be the first
+index with $f_b^{\,j_0}(s_b)<b^{-b/(b-1)}$, i.e.\ with
+$L_{j_0}>L^*\defeq b\ln b/(b-1)$, which exists.
+For $j\ge j_0$ the bound iterates to
+$L_j\ge L^*+(L_{j_0}-L^*)b^{\,j-j_0}$, hence
+\begin{equation}\label{eq:smallarg}
+  f_b^{\,j}(s_b)\ \le\ C_b\,e^{-c_b b^{\,j}}
+  \qquad(j\ge0),
+\end{equation}
+with $c_b\defeq L_{j_0}-L^*>0$ and $C_b\ge1$ absorbing the first
+$j_0$ iterates.
+\emph{(ii) Rescaled distance.}
+Write $v_0=s_b$, $v_{j+1}=g_b(v_j)$,
+$\delta_j=q_b-v_j$, $e_j=\xi_b^{\,j}\delta_j$.
+As $f_b'$ increases on $(0,z_b)$ and
+$q_b<z_b$~\cite[Lemma~2]{akn2005},
+$f_b'\le\xi_b$ on $[s_b,q_b]$.
+The mean-value theorem applied to $g_b=f_b^{-1}$ gives
+$\delta_{j+1}=\delta_j/f_b'(\theta_j)$ for
+$\theta_j\in(v_{j+1},q_b)$, whence
+$e_{j+1}=\xi_b e_j/f_b'(\theta_j)$; with
+$\beta_b\defeq f_b'(s_b)>1$ this yields
+$\delta_j\le(q_b-s_b)\beta_b^{-j}$ and $e_{j+1}\ge e_j$.
+Let $M_f\ge0$ bound $f_b''$ from above on $[s_b,q_b]$; since
+$\ln(1/y)\le(1-y)/y$ for $y>0$ (the form $\ln y\le y-1$),
+\[
+  \ln\frac{e_{j+1}}{e_j}
+  \;=\;\ln\frac{\xi_b}{f_b'(\theta_j)}
+  \;\le\;\frac{\xi_b-f_b'(\theta_j)}{f_b'(\theta_j)}
+  \;=\;\frac{\int_{\theta_j}^{q_b}f_b''(t)\,dt}{f_b'(\theta_j)}
+  \;\le\;\frac{M_f\,\delta_{j+1}}{\beta_b},
+\]
+where $\int_{\theta_j}^{q_b}f_b''\le M_f(q_b-\theta_j)$ and
+$q_b-\theta_j\le\delta_{j+1}$.
+Summing over $j=0,\dots,k-1$ and using
+$\sum_{j\ge1}\delta_j\le(q_b-s_b)/(\beta_b-1)$,
+\[
+  e_k\ \le\ (q_b-s_b)\exp\!\Bigl(
+  \frac{M_f(q_b-s_b)}{\beta_b(\beta_b-1)}\Bigr)
+  \ \le\ 2(q_b-s_b),
+\]
+the last inequality holding for $s_b$ close enough to $q_b$, as
+$M_f(q_b-s_b)\to0$ with $f_b''$ continuous.
+Thus
+\begin{equation}\label{eq:rescaled}
+  q_b-g_b^{\,k}(s_b)\ \le\ 2(q_b-s_b)\,\xi_b^{-k}
+  \qquad\text{for all }k\ge0 .
+\end{equation}
+Estimate (i) needs no restriction on $s_b\in(0,q_b)$:
+$f_b^{j}(s_b)\downarrow0$ and the recursion on $L_j$ crosses
+$L^*$ at some $j_0$, giving $c_b>0$.
+The only requirement on $s_b$ is $f_b'(s_b)>1$,
+which is possible since $f_b'(q_b)=\xi_b>1$ and $f_b'$ is continuous.
+We now bound the second moment.
+Since the CDF of $W_{b^{2k}}$ is $f_b^{\,k}$, the tail-sum formula
+gives
+\begin{equation}\label{eq:layercake}
+  \E Y_k^2
+  \;=\;2\xi_b^{2k}\int_0^{1-q_b}y\,\bigl(1-f_b^{\,k}(q_b+y)\bigr)\,dy
+  \;+\;2\xi_b^{2k}\int_0^{q_b}y\,f_b^{\,k}(q_b-y)\,dy .
+\end{equation}
+\emph{Right-hand side.}
+Put $z=\xi_b^{\,k}y$.
+On $0\le z\le z_b-q_b$ the tangent bound
+$f_b(x)\ge q_b+\xi_b(x-q_b)$ for $x\in[0,z_b]$
+($f_b'-\xi_b$ is negative on $(0,q_b)$ and positive on
+$(q_b,z_b)$) iterates to
+$f_b^{\,k}(q_b+z\xi_b^{-k})\ge q_b+z$, so the part is bounded by
+$(1-q_b)(z_b-q_b)^2$.
+On $z>z_b-q_b$ the same bound iterates to
+$f_b^{\,j}(q_b+z\xi_b^{-k})\ge\min\bigl(z_b,\,q_b+z\xi_b^{j-k}\bigr)$
+for $j\le k$.
+If $z<(z_b-q_b)\xi_b^{\,k}$ the lower bound reaches $z_b$ at step
+$\lceil k-m_0(z)\rceil$ with
+$m_0(z)\defeq\ln\bigl(z/(z_b-q_b)\bigr)/\ln\xi_b\in(0,k)$, whence
+$1-f_b^{\,k}(q_b+z\xi_b^{-k})\le t_{\lfloor m_0(z)\rfloor}$;
+if $z\ge(z_b-q_b)\xi_b^{\,k}$ the starting point already exceeds
+$z_b$ and the same bound reads
+$1-f_b^{\,k}(q_b+z\xi_b^{-k})\le t_k$,
+where $t_m\defeq1-f_b^{\,m}(z_b)$.
+The distance $t_m$ decays superexponentially:
+$f_b^{\,m}(z_b)\uparrow1$ (as $z_b>q_b$ and $f_b(x)>x$ on
+$(q_b,1)$), and Bernoulli's inequality
+$1-(1-w)^b\le b w$ gives $t_{m+1}\le b\,t_m^{\,b}$, so with
+$s_m\defeq b\,t_m^{b-1}$ we have $s_{m+1}\le s_m^{\,b}$ once
+$s_m<1$; hence $t_m\le C_b e^{-c_b b^{\,m}}$ (the finitely many
+earlier $m$ are absorbed into $C_b$).
+With $p\defeq\ln b/\ln\xi_b$ (so $\xi_b^{\,p}=b$) the two cases
+give $1-f_b^{\,k}(q_b+z\xi_b^{-k})\le C_b e^{-c_b''z^{\,p}}$
+uniformly in $k$: in the first,
+$b^{\lfloor m_0(z)\rfloor}\ge b^{\,m_0(z)-1}
+=b^{-1}\bigl(z/(z_b-q_b)\bigr)^{p}$;
+in the second, $z^{\,p}\le b^{\,k}(1-q_b)^{\,p}$.
+The remaining part is therefore bounded uniformly in $k$ by
+$C_b\int_{z_b-q_b}^{\infty}z\,e^{-c_b''z^{\,p}}\,dz<\infty$.
+The first integral of \eqref{eq:layercake} is therefore bounded
+uniformly in $k$.
+\emph{Left-hand side.}
+For $u\in(0,q_b)$ the iterates $f_b^{\,j}(u)$ decrease to $0$
+($f_b(u)<u$ there, and the only fixed points are $0,q_b,1$).
+On $(0,s_b]$, \Cref{eq:smallarg} and monotonicity of $f_b^{\,k}$ give
+$\int_0^{s_b}(q_b-u)f_b^{\,k}(u)\,du
+\le q_b s_b\,C_b e^{-c_b b^k}$,
+summable in $k$ against the factor $\xi_b^{2k}$.
+On $(s_b,q_b]$, the part with $f_b^{\,k}(u)>s_b$ is supported on
+$(g_b^{\,k}(s_b),q_b]$ and, using $f_b^{\,k}(u)\le u$ there, is at
+most
+$q_b\,\xi_b^{2k}\bigl(q_b-g_b^{\,k}(s_b)\bigr)^2
+\le4q_b(q_b-s_b)^2$ by \Cref{eq:rescaled}.
+For $u\in(s_b,g_b^{\,k}(s_b)]$ let $j\in\{1,\dots,k\}$ be the unique
+index with $u\in(g_b^{\,j-1}(s_b),g_b^{\,j}(s_b)]$; then
+$f_b^{\,j}(u)\le s_b$ and
+$f_b^{\,k}(u)\le f_b^{\,k-j}(s_b)\le C_b e^{-c_b b^{\,k-j}}$ by
+\Cref{eq:smallarg}, so the layers contribute
+\[
+  2C_b\xi_b^{2k}\sum_{j=1}^{k}e^{-c_b b^{\,k-j}}
+  \int_{g_b^{\,j-1}(s_b)}^{g_b^{\,j}(s_b)}(q_b-u)\,du
+  \ \le\ 4C_b\xi_b^2(q_b-s_b)^2
+  \sum_{s\ge0}\xi_b^{2s}e^{-c_b b^{\,s}}
+  \ <\ \infty ,
+\]
+using $\int_a^b(q_b-u)\,du\le(q_b-a)^2/2$ and
+\Cref{eq:rescaled}.
+Both integrals in \eqref{eq:layercake} are bounded uniformly in $k$,
+so $\sup_k\E Y_k^2<\infty$.
+Since $\Var(W_{b^{2k}})\le\E[(W_{b^{2k}}-q_b)^2]=\xi_b^{-2k}\E Y_k^2$,
+$S_{2k}\le C_b\,\xi_b^{-k}$.
+
+\emph{Odd heights.}
+The value of a node of height $2k+1$ is the $\wedge$ (or $\vee$) of
+$b$ independent copies $X_1,\dots,X_b$ of a level-$2k$ value.
+For the $\wedge$ (the $\vee$ is symmetric): changing one coordinate
+moves the $\wedge$ by at most that change, so by the Efron--Stein
+inequality, with $X_i'\stackrel{ind}{=}X_i$,
+\[
+  \Var\bigl(\wedge_i X_i\bigr)
+  \;\le\;\frac12\sum_{i=1}^{b}\E\bigl[\,(\wedge_j X_j-\wedge_j X_j')^2\bigr]
+  \;\le\;\frac12\sum_{i=1}^{b}\E\bigl[(X_i-X_i')^2\bigr]
+  \;=\;b\,\Var(X).
+\]
+Hence $S_{2k+1}\le\sqrt b\,S_{2k}\le(\sqrt b/\xi_b^{1/2})\,C_b\,
+\xi_b^{-(2k+1)/2}$.
+
+Taking $\lambda_b:=\xi_b^{-1/2}\in(0,1)$ and absorbing the parity
+factor into the constant gives $S_h\le C_b'\,\lambda_b^{\,h}$ for
+every $h\ge0$.
+\end{proof}
+
+\begin{remark}[The decay rate]\label{rem:spread}
+The rate of \Cref{lem:spread} is explicit:
+$\lambda_b=\xi_b^{-1/2}$, the square root of the inverse slope of the
+two-ply operator $f_b(x)=(1-(1-x)^b)^b$ at its fixed point
+$q_b\in(0,1)$.
+Numerically $\lambda_2=0.8090$, $\lambda_3=0.7160$ and
+$\lambda_4=0.6574$.
+The per-ply rates measured in \Cref{sec:experiments} (E3), $0.8075$,
+$0.7122$ and $0.6618$, agree with these within $0.7\%$; the agreement
+is confirmation of the mechanism, not part of the bound.
+\end{remark}
+
+The crossover argument needs three more ingredients: tail bounds for the
+level values, which control how far the children of a node can be
+spread; the near-uniformity of the noisy order when the noise dominates
+that spread; and a comparison that carries near-uniformity through the
+search without the selection bias described after \Cref{lem:branch}.
+
+\begin{lemma}[Tails and moments of the level values]\label{lem:tails}
+Let $V_m$ be the value of a node of height $m$, and let
+$p_b\defeq\ln b/\ln\xi_b$ (so $\xi_b^{\,p_b}=b$).
+There are constants $K_b,c_b>0$ and centres $q_{(m)}\in\{q_b,1-q_b\}$,
+fixed by the parity of the subtree, such that for all $m\ge0$ and
+$y\ge0$,
+\begin{equation}\label{eq:tails}
+  \Prob\bigl(\lvert V_m-q_{(m)}\rvert>y\,\lambda_b^{\,m}\bigr)
+  \ \le\ K_b\,e^{-c_b\,y^{p_b}},
+\end{equation}
+and consequently, for every $r\ge2$,
+\begin{equation}\label{eq:moments}
+  T_{m,r}\defeq\bigl\lVert V_m-\E V_m\bigr\rVert_{L^r}
+  \ \le\ K_b\,r^{1/p_b}\,\lambda_b^{\,m}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We use the notation of the proof of \Cref{lem:spread}, with the
+$\vee$-rooted parity at even heights (the other parity is the complement
+$x\mapsto1-x$, which maps $q_b$ to $1-q_b$ and leaves the deviations
+unchanged).
+Let $m=2k$ and $Y_k=\xi_b^{\,k}(W_{b^{2k}}-q_b)$; since
+$\xi_b^{-k}=\lambda_b^{\,2k}$, \Cref{eq:tails} at even heights is a bound
+on $\Prob(\lvert Y_k\rvert>y)$.
+
+\emph{Right tail.}
+The proof of \Cref{lem:spread} shows
+$\Prob(Y_k>z)=1-f_b^{\,k}(q_b+z\xi_b^{-k})\le C_be^{-c_b''z^{p_b}}$ for
+$z>z_b-q_b$, uniformly in $k$; for $z\le z_b-q_b$ the probability is at
+most $1$, which the constant absorbs.
+
+\emph{Left tail.}
+For $y>0$, $\Prob(Y_k<-y)=f_b^{\,k}(u)$ with $u=q_b-y\xi_b^{-k}$.
+(i) If $u\le s_b$, then by monotonicity and \Cref{eq:smallarg},
+$f_b^{\,k}(u)\le C_be^{-c_bb^{k}}$, and $u\ge0$ forces $y\le q_b\xi_b^{\,k}$,
+so $b^k=(\xi_b^{\,k})^{p_b}\ge(y/q_b)^{p_b}$.
+(ii) If $u>g_b^{\,k}(s_b)$, then
+$y<\xi_b^{\,k}(q_b-g_b^{\,k}(s_b))\le2(q_b-s_b)$ by \Cref{eq:rescaled},
+so $y$ is bounded and the constant absorbs this case.
+(iii) Otherwise $u\in(g_b^{\,j-1}(s_b),g_b^{\,j}(s_b)]$ for a unique
+$j\in\{1,\dots,k\}$; then $f_b^{\,j}(u)\le s_b$ and
+$f_b^{\,k}(u)\le f_b^{\,k-j}(s_b)\le C_be^{-c_bb^{\,k-j}}$, while
+$y\xi_b^{-k}=q_b-u<q_b-g_b^{\,j-1}(s_b)\le2(q_b-s_b)\xi_b^{-(j-1)}$ by
+\Cref{eq:rescaled}, that is,
+$b^{\,k-j}=b^{-1}(\xi_b^{\,k-j+1})^{p_b}>b^{-1}\bigl(y/(2(q_b-s_b))\bigr)^{p_b}$.
+In each case $\Prob(Y_k<-y)\le K_be^{-c_by^{p_b}}$.
+
+\emph{Odd heights.}
+$V_{2k+1}$ is the $\wedge$ (or $\vee$) of $b$ independent copies
+$X_1,\dots,X_b$ of a level-$2k$ value, so
+$\lvert V_{2k+1}-q\rvert\le\max_i\lvert X_i-q\rvert$ for the centre $q$
+of the $X_i$, and a union bound gives
+$\Prob(\lvert V_{2k+1}-q\rvert>y\lambda_b^{\,2k+1})
+\le b\,\Prob(\lvert X_1-q\rvert>(y\lambda_b)\lambda_b^{\,2k})$, which is
+of the form \Cref{eq:tails} after adjusting the constants.
+
+\emph{Moments.}
+By the tail-sum formula and \Cref{eq:tails},
+\[
+  \E\lvert V_m-q_{(m)}\rvert^{r}
+  \ \le\ \lambda_b^{\,mr}K_b\,r\int_0^\infty y^{r-1}e^{-c_by^{p_b}}\,dy
+  \ =\ \lambda_b^{\,mr}K_b\,\frac{r}{p_b}\,c_b^{-r/p_b}\,\Gamma(r/p_b),
+\]
+and $\Gamma(x)\le\max(x^{x},1/x)$ gives
+$\lVert V_m-q_{(m)}\rVert_{L^r}\le K_b'r^{1/p_b}\lambda_b^{\,m}$.
+Finally $\lvert\E V_m-q_{(m)}\rvert\le\lVert V_m-q_{(m)}\rVert_{L^r}$, so
+Minkowski's inequality gives \Cref{eq:moments} with constant $2K_b'$,
+renamed $K_b$.
+\end{proof}
+
+\begin{lemma}[Near-uniformity of the noisy order]\label{lem:rank}
+Let $v$ be a MAX node whose children have values
+$V_1,\dots,V_b$, and let $\pi$ be the order induced by
+$\mathrm{abs}(\sigma)$ (the children are ranked by
+$V_i+\sigma Z_i$, $Z_i$ iid $\mathcal{N}(0,1)$).
+Write $W(V):=\sum_{i<j}\lvert V_i-V_j\rvert$ and let $U$ be the
+uniform random permutation.
+Then, pointwise in the values,
+\begin{equation}\label{eq:ranktv}
+  \mathrm{TV}\bigl(\Law(\pi\mid V),\,U\bigr)
+  \ \le\ C(b)\,\min\bigl(1,\,W(V)/\sigma\bigr),
+\end{equation}
+and, if each child value has standard deviation at most $s$ (as when
+the children are nodes of height $h-1$ and $s=S_{h-1}$),
+\begin{equation}\label{eq:rankmarg}
+  \E_V\,\mathrm{TV}\bigl(\Law(\pi),\,U\bigr)
+  \ \le\ C(b)\,\min\bigl(1,\,b^2 s/\sigma\bigr).
+\end{equation}
+In particular, in the regime $s\le\sigma/b^2$ the induced order is
+close to uniform in total variation, at distance $O(b^2 s/\sigma)$.
+\end{lemma}
+
+\begin{proof}
+Fix the values.
+For the first position, conditioning on $Z_i$ and integrating out the
+other noises,
+\begin{equation}\label{eq:firstpos}
+  \Prob(\pi(1)=i\mid V)
+  \;=\;\E_{Z_i}\prod_{j\ne i}
+  \Phi\Bigl(\frac{V_i-V_j+\sigma Z_i}{\sigma}\Bigr),
+\end{equation}
+while the uniform value is
+$\int\Phi(z)^{b-1}\phi(z)\,dz=1/b$ (the probability that a fixed one
+of $b$ iid standard normals is the maximum).
+The map $t\mapsto\Phi((t+\sigma z)/\sigma)$ is
+$1/(\sigma\sqrt{2\pi})$-Lipschitz in $t$ (the supremum of
+$\lvert\Phi'\rvert$ is $1/\sqrt{2\pi}$), so a telescoping product
+estimate gives, pointwise in $z$,
+\[
+  \Bigl|\prod_{j\ne i}\Phi\Bigl(\frac{V_i-V_j+\sigma z}{\sigma}\Bigr)
+  -\Phi(z)^{\,b-1}\Bigr|
+  \ \le\ \frac{1}{\sigma\sqrt{2\pi}}
+  \sum_{j\ne i}\lvert V_i-V_j\rvert,
+\]
+and integrating against $\phi(z)$ gives
+\begin{equation}\label{eq:pos1}
+  \bigl|\Prob(\pi(1)=i\mid V)-1/b\bigr|
+  \ \le\ \frac{1}{\sigma\sqrt{2\pi}}
+  \sum_{j\ne i}\lvert V_i-V_j\rvert
+  \qquad\text{for every } i.
+\end{equation}
+This is the rank-correlation bound at the first position: the
+deviation of each candidate from the uniform share is controlled by
+its value gaps, divided by the noise.
+
+The total-variation statement follows from a first-variation estimate
+on the Gaussian polytopes that carry the permutation probabilities.
+For a permutation $\pi$, let $P_\pi$ be the region of $\R^b$ in which
+the noisy order of the scores $V_i+\sigma Z_i$ equals $\pi$: each
+pair $\{i,j\}$ contributes one linear inequality,
+$Z_j-Z_i\le (V_j-V_i)/\sigma$ if $\pi$ examines $i$ before $j$, and
+its negation otherwise.
+Write $P_\pi(t)$ for the region in which these shifts are multiplied
+by $t\in[0,1]$.
+At $t=1$ we recover $P_\pi$; at $t=0$ all shifts vanish and
+$P_\pi(0)=\{Z: Z_{\pi(1)}\ge Z_{\pi(2)}\ge\cdots\ge Z_{\pi(b)}\}$
+(ties have measure zero), a Weyl chamber.
+The $b!$ chambers partition $\R^b$ up to measure zero and the Gaussian
+measure is invariant under coordinate permutations, so
+\[
+  \Prob(Z\in P_\pi(0))=\frac1{b!}
+  \qquad\text{for every }\pi.
+\]
+For a single shift parameter $s$ of one pair $\{i,j\}$ (the other
+inequalities fixed), the coarea formula gives
+\[
+  \frac{\mathrm{d}}{\mathrm{d}s}\,
+  \Prob\bigl(Z\in\{Z_j-Z_i\le s\}\cap Q\bigr)
+  \;=\;\frac{1}{\sqrt2}\,
+  \mathrm{d}S_{\Phi_b}\bigl(\{Z_j-Z_i=s\}\cap Q\bigr)
+  \;\le\;\frac{1}{\sqrt2}\cdot\sqrt2\cdot
+  \sup_t\,\phi_{\mathcal{N}(0,2\sigma^2)}(t)
+  \;=\;\frac{1}{2\sqrt\pi\,\sigma},
+\]
+where $\mathrm{d}S_{\Phi_b}$ is the Gaussian surface measure: the
+factor $\sqrt2=\lVert e_j-e_i\rVert$ is the norm of the normal, and
+the last inequality compares the surface mass of the face with the
+full hyperplane, whose mass is the marginal density of
+$Z_j-Z_i\sim\mathcal{N}(0,2\sigma^2)$, at most
+$1/(\sqrt{2\pi}\sqrt2\,\sigma)$.
+Differentiating in one shift at a time and integrating along the
+straight path $t:0\to1$,
+\[
+  \bigl|\Prob(\pi)-1/b!\bigr|
+  \;=\;\bigl|\Prob(Z\in P_\pi)-\Prob(Z\in P_\pi(0))\bigr|
+  \;\le\;\frac{1}{2\sqrt\pi\,\sigma}
+  \sum_{i<j}\lvert V_i-V_j\rvert
+  \;=\;\frac{W(V)}{2\sigma\sqrt\pi},
+\]
+and summing over the $b!$ permutations and halving gives
+\Cref{eq:ranktv} with $C(b)=b!/(4\sqrt\pi)$, capped at $1$ in the
+other regime.
+
+For \Cref{eq:rankmarg}, let $s_b(V)$ be the standard deviation of the
+$b$ values.
+Since $\sum_{i<j}(V_i-V_j)^2=b\sum_i(V_i-\bar V)^2=b^2s_b^2$,
+Cauchy--Schwarz gives
+$W(V)\le\sqrt{b(b-1)/2}\cdot b\,s_b\le b^2s_b(V)$ pointwise.
+If each child value has standard deviation at most $s$ (as when the
+children are level-$(h-1)$ nodes and $s=S_{h-1}$), the $V_i$ are
+independent with variance $\le s^2$, so, with
+$\bar V=\frac1b\sum_iV_i$,
+\[
+  \E[s_b(V)^2]
+  \;=\;\frac1b\sum_i\E[(V_i-\bar V)^2]
+  \;=\;\Bigl(1-\frac1b\Bigr)s^2,
+\]
+and Jensen gives $\E_VW(V)\le b^2\E[s_b(V)]\le b^2s$;
+\Cref{eq:rankmarg} then follows from \Cref{eq:ranktv} and Jensen for
+$\min(1,\cdot)$.
+\end{proof}
+
+The comparison counts the nodes of a fixed height $H$ that the search
+reaches.
+Fix $b$, $\sigma>0$ and $H\ge0$.
+For $n\ge0$ let $A^{H}_n$ be the expected number of nodes of height $H$
+reached by the $\mathrm{abs}(\sigma)$ search of $T_{b,n+H}$ (so
+$A^{H}_0=1$), and let $U_n\defeq a^{U}_n$ be the expected number of leaves
+read by the random-ordering search of $T_{b,n}$.
+By the remarks after \Cref{lem:mono}, the top $n$ plies of the search of
+$T_{b,n+H}$, with the height-$H$ nodes treated as terminals, are an
+alpha-beta search of a depth-$n$ tree whose terminal values are the
+values of the height-$H$ nodes; these are iid and continuous
+(\Cref{obs:level}), and $A^{H}_n$ is the expected number of terminals this
+\emph{top search} reads.
+
+\begin{lemma}[Frontier comparison]\label{lem:frontier}
+For all $H\ge0$ and $n\ge1$,
+\begin{equation}\label{eq:frontier}
+  \bigl\lvert A^{H}_n-U_n\bigr\rvert
+  \ \le\ \sum_{j=1}^{n}U_{n-j}\,\varepsilon_{H,j}\,A^{H}_{j-1},
+  \qquad
+  \varepsilon_{H,j}\defeq\frac{2b^{3}C(b)}{\sigma}\,
+  T_{H+j-1,\max(j,2)},
+\end{equation}
+with $C(b)$ the constant of \Cref{lem:rank} and $T$ as in
+\Cref{lem:tails}.
+\end{lemma}
+
+\begin{proof}
+\emph{Hybrids.}
+Measure heights in the top search from its terminals, so that a node of
+top-height $j$ has height $H+j$.
+For $0\le j\le n$ let $G_j$ be the top search in which the nodes of
+top-height greater than $j$ order their children uniformly at random and
+the nodes of top-height $1,\dots,j$ use $\mathrm{abs}(\sigma)$.
+$G_n$ is the $\mathrm{abs}(\sigma)$ top search; $G_0$ is a uniform search
+on iid continuous terminals, which reads $U_n$ terminals in expectation
+by \Cref{lem:rankinv}.
+With $C_j$ the number of terminals read under $G_j$,
+$A^{H}_n-U_n=\sum_{j=1}^{n}\E(C_j-C_{j-1})$.
+
+\emph{One level.}
+Fix $j$ and couple $G_j$ and $G_{j-1}$: the same tree, the same orders at
+every node not of top-height $j$, and at each node $u$ of top-height $j$
+the two orders $\pi^{\sigma}_u$ and $\pi^{U}_u$ maximally coupled given
+the values $V^{u}$ of the children of $u$, so that
+$\Prob(\pi^{\sigma}_u\ne\pi^{U}_u\mid V^{u})=\tau(V^{u})\defeq
+\mathrm{TV}\bigl(\Law(\pi^{\sigma}_u\mid V^{u}),U\bigr)$, independently over
+$u$.
+The orders above top-height $j$ coincide, and the return of a node of
+top-height $j$, clamped to its window, does not depend on its order, so
+the same nodes of top-height $j$ are reached, with the same windows, and
+the two searches agree outside their subtrees.
+For a reached $u$ the two terminal counts of its subtree coincide when
+$\pi^{\sigma}_u=\pi^{U}_u$; otherwise each is at most
+$\sum_{c}\Phi_c$, the sum over the children $c$ of $u$ of the number
+$\Phi_c$ of terminals read by the full-window $\mathrm{abs}(\sigma)$ search
+of the subtree of $c$ (\Cref{lem:mono}: every child is searched with a
+window contained in the full window).
+Hence
+\[
+  \lvert C_j-C_{j-1}\rvert\ \le\ \sum_{u}\ind{u\text{ reached}}\,
+  \ind{\pi^{\sigma}_u\ne\pi^{U}_u}\sum_{c}\Phi_c .
+\]
+Whether $u$ is reached is decided by the uniformly random orders above
+top-height $j$, which do not depend on any value, and by subtrees
+disjoint from that of $u$; so it is independent of the subtree of $u$
+and of the coupling at $u$.
+Taking expectations,
+\[
+  \E\lvert C_j-C_{j-1}\rvert\ \le\ \sum_{u}\Prob(u\text{ reached})\cdot
+  \E\Bigl[\tau(V)\sum_{c}\Phi_c\Bigr],
+\]
+where $V=(V_1,\dots,V_b)$ and the $\Phi_c$ refer to a fresh subtree.
+Under $G_j$ the orders above top-height $j$ are uniform and the values at
+top-height $j$ are iid and continuous, so the expected number of reached
+nodes of top-height $j$ is $U_{n-j}$ (\Cref{lem:rankinv}).
+
+\emph{The subtree of $u$.}
+The $V_i$ are iid copies of a level-$(H+j-1)$ value with mean $\mu$; each
+$\Phi_c$ has mean $A^{H}_{j-1}$ and satisfies $\Phi_c\le b^{\,j-1}$.
+By \Cref{lem:rank}, $\tau(V)\le C(b)\,W(V)/\sigma$, and
+$W(V)=\sum_{i<i'}\lvert V_i-V_{i'}\rvert\le(b-1)\sum_i\lvert V_i-\mu\rvert$.
+For $i\ne c$, independence gives
+$\E[\lvert V_i-\mu\rvert\Phi_c]\le T_{H+j-1,2}\,A^{H}_{j-1}$.
+For $i=c$, Hölder's inequality with $r=\max(j,2)$ and $r'=r/(r-1)$ gives
+$\E[\lvert V_c-\mu\rvert\Phi_c]\le T_{H+j-1,r}\,\lVert\Phi_c\rVert_{L^{r'}}$,
+and since $\Phi_c\le b^{\,j-1}\le b^{\,r-1}$ we have
+$\Phi_c^{\,r'}=\Phi_c\,\Phi_c^{\,1/(r-1)}\le b\,\Phi_c$, so
+$\lVert\Phi_c\rVert_{L^{r'}}\le(b\,A^{H}_{j-1})^{1/r'}\le b\,A^{H}_{j-1}$.
+As $T_{m,2}\le T_{m,r}$, summing over $i$ and $c$,
+\[
+  \E\Bigl[\tau(V)\sum_c\Phi_c\Bigr]
+  \ \le\ \frac{C(b)(b-1)}{\sigma}\,b\,\bigl((b-1)+b\bigr)\,
+  T_{H+j-1,r}\,A^{H}_{j-1}
+  \ \le\ \varepsilon_{H,j}\,A^{H}_{j-1}.
+\]
+Summing over $j$ gives \Cref{eq:frontier}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:crossover}]
+Fix $b$ and $\sigma>0$, and write $a_h^\sigma$, $a_h^U$ for the expected
+full-window costs under $\mathrm{abs}(\sigma)$ and under random ordering;
+$\E N_d=a_d^\sigma$ since the root is searched in the full window.
+
+\emph{(a) Mechanism.}
+By \Cref{lem:spread}, $S_h\le C_b\lambda_b^{\,h}$ with
+$\lambda_b=\xi_b^{-1/2}\in(0,1)$, both depending only on $b$.
+
+\emph{(b) Crossover height.}
+First, the matching lower bound.
+Write $Y_k\defeq\xi_b^{\,k}(W_{b^{2k}}-q_b)$, where
+$\mathcal{W}_b$ is the non-degenerate limit of Theorem~1 in
+Ali Khan, Devroye and
+Neininger~\cite{akn2005} (it has a continuous distribution function,
+hence is not a point mass). As in \Cref{lem:spread},
+$Y_k\xrightarrow{d}\mathcal{W}_b$. The second-moment bound
+$\sup_k\E Y_k^2<\infty$ proved in \Cref{lem:spread} makes
+$\{|Y_k|\}$ uniformly integrable: the sequence is tight, and with
+$A>0$,
+\[
+  \E\bigl[\lvert Y_k\rvert\,\ind{\lvert Y_k\rvert>A}\bigr]
+  \ \le\ (\E Y_k^2)^{1/2}\bigl(\Prob(\lvert Y_k\rvert>A)\bigr)^{1/2}
+  \ \le\ \frac{C_b}{A},
+\]
+the middle step being Cauchy--Schwarz and the last Chebyshev's
+inequality; convergence in distribution then gives
+$\E Y_k\to\E\mathcal{W}_b$.
+For the variances, suppose to the contrary that
+$\liminf_k\Var(Y_k)=0$; then along a subsequence
+$Y_{k_n}-\E Y_{k_n}\xrightarrow{\;p\;}0$ (Chebyshev), while
+$\E Y_{k_n}\to\E\mathcal{W}_b$ along the same subsequence and
+$Y_{k_n}\xrightarrow{d}\mathcal{W}_b$; hence
+$\mathcal{W}_b-\E\mathcal{W}_b$ is a point mass at $0$, contradicting
+non-degeneracy. Thus $\liminf_k\Var(Y_k)>0$, i.e.\ for all large $k$,
+$\Var(W_{b^{2k}})=\xi_b^{-2k}\Var(Y_k)\ge c_b\,\xi_b^{-2k}$,
+which is $S_{2k}\ge c_b'\,\xi_b^{-k}$.
+The Efron--Stein argument of \Cref{lem:spread} applied one ply higher
+gives $S_{2k+2}\le\sqrt b\,S_{2k+1}$, so
+$S_{2k+1}\ge S_{2k+2}/\sqrt b\ge c_b'\,\xi_b^{-(k+1)}$, and both
+parities satisfy $S_h\ge c_b''\lambda_b^{\,h}$ for $h$ large.
+With $h_\sigma\defeq\min\{h\ge1: S_h<\sigma\}$ (which exists since
+$S_h\to0$), for $h_\sigma$ large,
+\[
+  c_b''\lambda_b^{h_\sigma}\ \le\ S_{h_\sigma}\ <\ \sigma
+  \ \le\ S_{h_\sigma-1}\ \le\ C_b\,\lambda_b^{h_\sigma-1},
+\]
+the strict inequality being the definition of $h_\sigma$ and
+$S_{h_\sigma-1}\ge\sigma$ following from its minimality.
+Solving the outer two inequalities for $h_\sigma$ gives
+$h_\sigma=\log(1/\sigma)/\log(1/\lambda_b)+O(1)$, independent of $d$.
+
+\emph{(c) Crossover.}
+By \Cref{lem:tails},
+$\varepsilon_{H,j}\le E_b\,\lambda_b^{\,H}\,\lambda_b^{\,j-1}\max(j,2)^{1/p_b}/\sigma$
+for all $j$, with $E_b\defeq2b^3C(b)K_b$.
+The splitting of the search of $T_{b,d}$ at height $H$ gives, by
+\Cref{obs:cert} and the trivial bound for each reached height-$H$ node,
+\begin{equation}\label{eq:split}
+  b^{\lfloor H/2\rfloor}A^{H}_{d-H}\ \le\ \E N_d\ \le\ b^{H}A^{H}_{d-H}.
+\end{equation}
+
+\emph{Upper half (every $b$).}
+Fix $\gamma>R_b$.
+Since $U_n^{1/n}\to R_b$~\cite{pearl1982},
+$v^*\defeq\sup_nU_n/\gamma^n$ and $S_\gamma\defeq\sum_{k\ge0}U_k/\gamma^k$
+are finite.
+Put $B_n\defeq A^{H}_n/\gamma^n$ and
+$\bar\varepsilon_H\defeq\sup_j\varepsilon_{H,j}
+\le E_b'\lambda_b^{\,H}/\sigma$, where
+$E_b'\defeq E_b\sup_j\lambda_b^{\,j-1}\max(j,2)^{1/p_b}<\infty$.
+Dividing \Cref{eq:frontier} by $\gamma^n$,
+\[
+  B_n\ \le\ \frac{U_n}{\gamma^n}
+  +\frac1\gamma\sum_{j=1}^{n}\frac{U_{n-j}}{\gamma^{n-j}}\,
+  \varepsilon_{H,j}\,B_{j-1}
+  \ \le\ v^*+\kappa\max_{m<n}B_m,
+  \qquad
+  \kappa\defeq\bar\varepsilon_H\,S_\gamma/\gamma .
+\]
+Choose $H$ with $\kappa\le1/2$, which holds as soon as
+$\lambda_b^{\,H}\le\gamma\sigma/(2E_b'S_\gamma)$.
+Then, since $B_0=1$, induction on $n$ gives
+$\max_{m\le n}B_m\le K_\gamma\defeq\max(1,2v^*)$, a constant that depends
+on $b$ and $\gamma$ but not on $H$ or $\sigma$:
+\begin{equation}\label{eq:Aupper}
+  A^{H}_n\ \le\ K_\gamma\,\gamma^{n}\qquad\text{for all }n\ge0 .
+\end{equation}
+By \Cref{eq:split}, $\E N_d\le b^HK_\gamma\gamma^{d-H}$, so
+$\overline{\rho}_b(\mathrm{abs}(\sigma))\le\gamma$; letting
+$\gamma\downarrow R_b$ gives $\overline{\rho}_b(\mathrm{abs}(\sigma))\le R_b$.
+
+\emph{Two-sided bound (when $\lambda_bR_b<\sqrt b$).}
+Fix $\gamma\defeq\tfrac12(R_b+\sqrt b/\lambda_b)$, so that
+$R_b<\gamma$ and $\lambda_b\gamma<\sqrt b$; $\gamma$ depends only on $b$.
+Splitting the random-ordering search of $T_{b,n}$ at height $j$: the
+expected number of reached height-$j$ nodes is $U_{n-j}$
+(\Cref{lem:rankinv}) and each reads at least $b^{\lfloor j/2\rfloor}\ge
+(\sqrt b)^{\,j-1}$ leaves (\Cref{obs:cert}), so
+$U_{n-j}\le U_n(\sqrt b)^{\,1-j}$.
+Inserting this and \Cref{eq:Aupper} into \Cref{eq:frontier},
+\[
+  \bigl\lvert A^{H}_n-U_n\bigr\rvert
+  \ \le\ U_n\,K_\gamma\sum_{j\ge1}\varepsilon_{H,j}
+  \Bigl(\frac{\gamma}{\sqrt b}\Bigr)^{j-1}
+  \ \le\ U_n\,K_\gamma\,\Xi_b\,\frac{\lambda_b^{\,H}}{\sigma},
+\]
+where
+$\Xi_b\defeq E_b\sum_{j\ge1}(\lambda_b\gamma/\sqrt b)^{j-1}
+\max(j,2)^{1/p_b}<\infty$.
+Let $H_\sigma$ be the least $H$ with
+$\lambda_b^{\,H}\le\sigma\min\bigl(\gamma/(2E_b'S_\gamma),\,
+1/(2K_\gamma\Xi_b)\bigr)$; both factors depend only on $b$, so
+$H_\sigma=\log(1/\sigma)/\log(1/\lambda_b)+O_b(1)=h_\sigma+O_b(1)$ by (b).
+For $H=H_\sigma$ the display gives $\tfrac12U_n\le A^{H}_n\le\tfrac32U_n$
+for every $n$, and \Cref{eq:split} with $n=d-H_\sigma$ gives
+\[
+  \tfrac12\,b^{\lfloor H_\sigma/2\rfloor}\,a^{U}_{d-H_\sigma}
+  \ \le\ \E N_d\ \le\ \tfrac32\,b^{H_\sigma}\,a^{U}_{d-H_\sigma}
+  \qquad(d\ge H_\sigma),
+\]
+which is the rate in \Cref{thm:crossover}(c).
+As $H_\sigma$ does not depend on $d$ and $(a^{U}_n)^{1/n}\to R_b$, taking
+$d$-th roots gives $\rho_b(\mathrm{abs}(\sigma))=R_b$, the limit existing.
+The hypothesis $\lambda_bR_b<\sqrt b$ was checked for every integer
+$2\le b\le460$ at 50 significant digits (the ratio
+$\lambda_bR_b/\sqrt b$ is $0.9256$ at $b=2$, has its minimum $0.7924$ at
+$b=25$, and reaches $0.99984$ at $b=460$); it fails at $b=461$.
+It enters only through the comparison $U_{n-j}\le U_n(\sqrt b)^{1-j}$,
+which uses the worst-case certificate bound for windowed searches; a
+sharper lower bound on the windowed random-ordering cost would remove it.
+
+The two regimes are compared at finite depth in \Cref{sec:experiments}
+(E1, E1x).
+The discontinuity of $\sigma\mapsto\rho_b(\mathrm{abs}(\sigma))$ at
+$\sigma=0$ is \Cref{cor:dichotomy-abs}.
+\end{proof}
+
+\subsection{Near-best-first orderings: the Mallows and safeguarded bounds}
+
+The Mallows and safeguarded models choose the best-first order at every
+node with a probability that does not depend on the values.
+The following lemma turns that probability into an upper bound on the
+exponent.
+
+\begin{lemma}[Near-best-first orderings]\label{lem:nearperfect}
+Let $\mathcal{M}$ be an ordering model under which, at every node and
+conditionally on all leaf values and on the orders at all other nodes,
+the order is best-first with probability at least $1-\eta$.
+Then, for every $d\ge0$,
+\begin{equation}\label{eq:rolebound}
+  \E N_d\ \le\ e_1^{\top}M_b(\eta)^{d}\,\mathbf{1},
+  \qquad
+  M_b(\eta)\defeq
+  \begin{pmatrix}
+    1+\eta(b-1) & b-1+\eta & 0\\
+    \eta(b-1) & \eta(b-1) & 1\\
+    0 & b & 0
+  \end{pmatrix},
+\end{equation}
+with $e_1=(1,0,0)^{\top}$ and $\mathbf{1}=(1,1,1)^{\top}$, so
+$\overline{\rho}_b(\mathcal{M})\le r_b(\eta)$, the spectral radius of
+$M_b(\eta)$.
+The function $r_b$ is continuous and nondecreasing on $[0,1]$, strictly
+increasing on $(0,1]$, with $r_b(0)=\sqrt b$ and
+$r_b(\eta)=\sqrt b+O(\eta)$ as $\eta\to0$.
+\end{lemma}
+
+\begin{proof}
+\emph{Roles.}
+A node $v$ searched with window $[\alpha,\beta)$ has one of three roles:
+\emph{exact} (E) if $\alpha<V(v)<\beta$; \emph{cut} (C) if its own player
+can refute the window ($V(v)\ge\beta$ at a MAX node, $V(v)\le\alpha$ at a
+MIN node); \emph{all} (A) otherwise ($V(v)\le\alpha$ at a MAX node,
+$V(v)\ge\beta$ at a MIN node).
+Ties have probability zero, and we take all leaf values distinct and the
+window bounds different from the values in the subtree.
+For a role $\varrho$ and a height $h$ let $X^{\varrho}_h$ be the supremum,
+over all trees of height $h$ with distinct leaf values and over all
+windows for which the root has role $\varrho$, of the expected number of
+leaves read, the expectation being over the orders only.
+Then $X^{\varrho}_0=1$ for every role, and $\E N_d\le X^{\mathrm{E}}_d$
+because the root, searched with the full window, has role E.
+
+\emph{The recursion.}
+Take a MAX node (MIN is symmetric) and read off the roles of its
+examined children from the window rule of \Cref{lem:local}.
+\begin{itemize}
+  \item \emph{Role A} ($V(v)\le\alpha$): every child has value at most
+    $\alpha$, the running bound stays $\alpha$, no child fails high, and
+    every child is a MIN node whose value is at most its lower bound,
+    hence of role C.
+    All $b$ children are examined in every order:
+    $X^{\mathrm{A}}_h\le b\,X^{\mathrm{C}}_{h-1}$.
+  \item \emph{Role C} ($V(v)\ge\beta$): under the best-first order the
+    first child has value $V(v)\ge\beta$; it is a MIN node at or above
+    its upper bound, hence of role A, and its return ends the search of
+    $v$.
+    Under any other order, the children examined before the first child
+    with value at least $\beta$ have role E or C, and that child has role
+    A.
+    So
+    $X^{\mathrm{C}}_h\le X^{\mathrm{A}}_{h-1}
+    +\eta(b-1)\bigl(X^{\mathrm{E}}_{h-1}+X^{\mathrm{C}}_{h-1}\bigr)$.
+  \item \emph{Role E} ($\alpha<V(v)<\beta$): under the best-first order
+    the first child has the exact value $V(v)$ (role E) and the other
+    $b-1$ children then fall below the running bound $V(v)$ (role C);
+    under any order every child has role E or C.
+    So
+    $X^{\mathrm{E}}_h\le(1-\eta)\bigl(X^{\mathrm{E}}_{h-1}+(b-1)X^{\mathrm{C}}_{h-1}\bigr)
+    +\eta\,b\bigl(X^{\mathrm{E}}_{h-1}+X^{\mathrm{C}}_{h-1}\bigr)$.
+\end{itemize}
+In each case the bound under a non-best-first order dominates the bound
+under the best-first order, so a probability of at least $1-\eta$ for the
+best-first order suffices; the orders inside the children's subtrees are
+handled by the suprema, since conditionally on the tree they are
+independent of the order at $v$.
+Collecting the coefficients, $x_h\le M_b(\eta)\,x_{h-1}$ entrywise for
+$x_h\defeq(X^{\mathrm{E}}_h,X^{\mathrm{C}}_h,X^{\mathrm{A}}_h)^{\top}$, and
+since $M_b(\eta)$ has nonnegative entries, $x_d\le M_b(\eta)^{d}x_0$ with
+$x_0=\mathbf{1}$, which is \Cref{eq:rolebound}.
+Gelfand's formula then gives $\overline{\rho}_b(\mathcal{M})\le r_b(\eta)$.
+
+\emph{The spectral radius.}
+$M_b(0)$ is block upper-triangular with diagonal blocks $(1)$ and
+$\bigl(\begin{smallmatrix}0&1\\ b&0\end{smallmatrix}\bigr)$, so its
+eigenvalues are $1$ and $\pm\sqrt b$ and $r_b(0)=\sqrt b$ (checked
+symbolically).
+The entries of $M_b(\eta)$ are nondecreasing in $\eta$, so $r_b$ is
+nondecreasing (the spectral radius is monotone on nonnegative matrices),
+and for $\eta>0$ the matrix is irreducible, so $r_b$ is strictly
+increasing on $(0,1]$.
+The eigenvalues depend continuously on the entries, and $\sqrt b$ is a
+simple root of the characteristic polynomial of $M_b(0)$, so by the
+implicit function theorem $r_b$ is differentiable at $0$ and
+$r_b(\eta)=\sqrt b+O(\eta)$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:mallows}]
+\emph{(i)}
+The lower bound is \Cref{lem:branch}.
+The Mallows weight of the best-first order is
+$e^{-\theta\cdot0}/Z_b(\theta)=1/Z_b(\theta)$ with
+$Z_b(\theta)=\sum_{\pi}e^{-\theta d(\pi,\pi_0)}$; the distance is defined
+through the positions of the children in the best-first ranking, so
+$Z_b(\theta)$ does not depend on the values, and the orders at different
+nodes are drawn independently.
+\Cref{lem:nearperfect} applies with $\eta=\eta_b(\theta)=1-1/Z_b(\theta)$.
+
+\emph{(ii)}
+At $\theta=0$ the Mallows law is uniform over the $b!$ orders, which is
+Pearl's random ordering, so the limit exists and equals
+$R_b$~\cite{pearl1982}.
+
+\emph{(iii)}
+$\eta_b(\theta)\to0$ as $\theta\to\infty$, since $d(\pi,\pi_0)>0$ for the
+finitely many $\pi\ne\pi_0$; with (i) and \Cref{lem:nearperfect},
+$\sqrt b\le\underline{\rho}_b(\theta)\le\overline{\rho}_b(\theta)
+\le r_b(\eta_b(\theta))\to\sqrt b$.
+Moreover $\eta_b(\theta)\le(b!-1)e^{-\theta d_{\min,b}}$, where
+$d_{\min,b}=\min_{\pi\ne\pi_0}d(\pi,\pi_0)$, so
+$\overline{\rho}_b(\theta)-\sqrt b=O(e^{-\theta d_{\min,b}})$.
+For the prefix-overlap distance an adjacent transposition at positions
+$i,i+1$ changes only the top-$i$ set, which gives $d=1/(bi)$, so
+$d_{\min,b}=1/(b(b-1))$, attained by swapping the last two children.
+
+\emph{(iv)}
+$Z_b$ is strictly decreasing in $\theta$, so $\eta_b(\theta)$ is strictly
+decreasing, and $r_b$ is strictly increasing; hence
+$\theta\mapsto r_b(\eta_b(\theta))$ is strictly decreasing and tends to
+$\sqrt b<R_b$; it therefore lies below $R_b$ on a half-line
+$(\theta^*_b,\infty)$, where $\theta^*_b$ is the unique solution of
+$r_b(\eta_b(\theta))=R_b$ if one exists and $\theta^*_b=0$ otherwise.
+For $b=2,3,4$ the solution exists.
+For $b=2$ the characteristic polynomial of $M_2(\eta)$ is
+$\lambda^3-(1+2\eta)\lambda^2-2\lambda+2+2\eta$; at $\lambda=\varphi$ it
+equals $2-\varphi-2\eta\varphi$, which vanishes at
+$\eta^*_2=(2-\varphi)/(2\varphi)=(\sqrt5-2)/2$, and
+$\eta_2(\theta)=e^{-\theta/2}/(1+e^{-\theta/2})$ gives
+$\theta^*_2=2\ln\bigl((1-\eta^*_2)/\eta^*_2\bigr)=2\ln(3+2\sqrt5)
+\approx4.022$ (checked symbolically).
+For $b=3,4$ the same equation, solved numerically with the distances of
+the prefix-overlap variant, gives $\theta^*_3\approx13.14$ and
+$\theta^*_4\approx29.11$; the thresholds grow with $b$ because
+$d_{\min,b}=1/(b(b-1))$ is small.
+
+The comparison with the uniform order for $0<\theta\le\theta^*_b$ is not
+proved.
+The natural route compares the cost of a node under the Mallows order
+with its cost under the uniform order, with the same model below; it
+needs the per-node cost to decrease when a higher-valued child is moved
+earlier.
+Moving it earlier tightens the window of the child it overtakes but
+loosens its own, and whether the net effect is a saving depends on how
+the deep cut-off savings of a subtree vary with its value, which we
+cannot control.
+This is why the interior is stated as \Cref{conj:mono}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:b2}]
+For $b=2$ there are exactly two orders, the perfect (best-first) order
+$\pi_0$ and the worst order $\pi_1$ (its reverse).
+With the prefix-overlap distance $d$ of \Cref{sec:prelim},
+$d(\pi_0,\pi_0)=0$ and $d(\pi_1,\pi_0)=1/2$: the two orders disagree at the
+first position (the full unit contribution there) and agree at the second
+(the two sets of top-two children coincide, giving no contribution), and the
+sum is divided by $b=2$.
+The Mallows weights are therefore
+$\Prob(\pi_0)\propto e^{-\theta\cdot 0}=1$ and
+$\Prob(\pi_1)\propto e^{-\theta/2}$, so
+$q(\theta)=\Prob(\pi_0)=1/(1+e^{-\theta/2})$.
+The $b=2$ Mallows model is thus the two-permutation mixture: the perfect
+order with probability $q(\theta)$ and the worst order otherwise.
+The endpoints are the closed forms $R_2=\varphi=(1+\sqrt5)/2$ (since
+$\xi_2=1/\varphi$ is the positive root of $x^2+x-1=0$ and
+$R_2=\xi_2/(1-\xi_2)=\varphi$) and $\sqrt2$.
+The intermediate exponent $\rho_2(\theta)$ is a function of $q(\theta)$,
+measured in \Cref{sec:experiments}; we do not claim a closed form for it.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:largeb}]
+Let $\xi=\xi_b$ be the positive root of $x^b+x-1=0$, so $\xi^b+\xi=1$, and
+write the endpoint in terms of $R_b=\xi/(1-\xi)$, i.e.\
+$\xi=R_b/(1+R_b)$.
+Substituting into $\xi^b+\xi=1$ gives
+\[
+  \Bigl(\frac{R_b}{1+R_b}\Bigr)^{\!b}
+  +\frac{R_b}{1+R_b}=1
+  \quad\Longrightarrow\quad
+  \frac{R_b^{\,b}}{(1+R_b)^{b}}=\frac{1}{1+R_b}
+  \quad\Longrightarrow\quad
+  R_b^{\,b}=(1+R_b)^{b-1}.
+\]
+Taking $b$-th roots and then logarithms,
+\[
+  \ln R_b=\Bigl(1-\frac1b\Bigr)\ln(1+R_b)
+  \quad\Longrightarrow\quad
+  \ln\Bigl(1+\frac1{R_b}\Bigr)=\frac{\ln(1+R_b)}{b}.
+\]
+As $b\to\infty$ the root $\xi_b$ increases to $1$ (for $x\in(0,1)$ the map
+$b\mapsto x^b+x$ decreases, so the root of $x^b+x=1$ moves up), hence
+$R_b=\xi_b/(1-\xi_b)\to\infty$.
+The left side is then $\sim 1/R_b$ and
+$\ln(1+R_b)\sim\ln R_b$, so
+\[
+  R_b\,\ln R_b = b\,\bigl(1+o(1)\bigr).
+\]
+Writing $R_b=(b/\ln b)\,g_b$ and substituting,
+$b(1+o(1))=(b/\ln b)\,g_b\,(\ln b-\ln\ln b+\ln g_b)$, hence
+$g_b(1-o(1))\to1$ and $g_b\to1$, giving
+$R_b=(b/\ln b)(1+o(1))$.
+In particular the ratio of the two endpoints,
+$R_b/\sqrt b\sim\sqrt b/\ln b\to\infty$.
+\end{proof}
+
+\subsection{Safeguarded ordering}
+
+\begin{proof}[Proof of \Cref{thm:safeguard}]
+\emph{(i) Consistency.}
+At $(\varepsilon,p)=(0,0)$ the per-node policy is the perfect order with
+probability one, so $\E N_d=\km(b,d)$ and $R(0,0)=\sqrt b$, the limit
+existing~\cite{knuth1975}.
+
+\emph{(ii) Nullification.}
+At $\varepsilon=1$ the safeguard replaces the advice by a uniform random
+permutation at every node, regardless of $p$, so the policy is exactly
+Pearl's random ordering and $R(1,p)=R_b$ for every
+$p$~\cite{pearl1982}.
+
+\emph{(iii) Graceful degradation.}
+At every node, independently and whatever the values, the order is
+best-first with probability at least
+$(1-\varepsilon)(1-p)+\varepsilon/b!$: the trusted, uncorrupted advice is
+best-first, and the safeguard's uniform permutation is best-first with
+probability $1/b!$.
+\Cref{lem:nearperfect} applies with
+$\eta=1-(1-\varepsilon)(1-p)-\varepsilon/b!\le\varepsilon+p$, which gives
+$\overline{R}(\varepsilon,p)\le r_b(\eta)\le r_b(\varepsilon+p)$ (for
+$\varepsilon+p\le1$) and, since $r_b(\eta)=\sqrt b+O(\eta)$, the
+continuity at $(0,0)$.
+
+\emph{(iv) The case $b=2$.}
+For $b=2$ there are two orders, best-first and its reverse.
+The safeguard's uniform permutation is each with probability $1/2$, so the
+per-node policy is best-first with probability
+$q=\varepsilon/2+(1-\varepsilon)(1-p)$ and the reverse otherwise,
+independently across nodes.
+The law of the search therefore depends on $(\varepsilon,p)$ only through
+$q$, and it is the two-permutation model of \Cref{cor:b2} at that $q$;
+writing $\rho_2(q)$ for its exponent (limits and $\liminf$/$\limsup$
+alike), $R(\varepsilon,p)=\rho_2(q)$.
+For fixed $p$, $q$ is affine in $\varepsilon$, with slope $p-\tfrac12$,
+and runs from $1-p$ at $\varepsilon=0$ to $\tfrac12$ at $\varepsilon=1$.
+At $p=\tfrac12$ it is $\tfrac12$ for every $\varepsilon$, the uniform
+order, so $R(\varepsilon,\tfrac12)=R_2$ exactly.
+\end{proof}
+

@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=0.92\linewidth,height=5.4cm,tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize},grid=both,major grid style={black!12},minor grid style={black!5},
+ xlabel={height above the leaves $h$},ylabel={std of level values},legend pos=south west]
+\addplot[c1,mark=*,mark size=1.2pt] coordinates {(1,0.235997) (2,0.221534) (3,0.175387) (4,0.158209) (5,0.123577) (6,0.107986) (7,0.0849733) (8,0.0715403) (9,0.0564721) (10,0.0463616) (11,0.0371078) (12,0.0296469) (13,0.0222527) (14,0.0164415) (15,0.0108968)};
+\addplot[c1,no marks,thick] coordinates {(1,0.2360) (15,0.0118)};
+\addlegendentry{b = 2, rate = 0.808/ply}
+\addplot[c2,mark=*,mark size=1.2pt] coordinates {(1,0.193624) (2,0.182862) (3,0.117282) (4,0.0995336) (5,0.0653546) (6,0.0510756) (7,0.0346895) (8,0.0258958) (9,0.0179168) (10,0.0129988) (11,0.00888525) (12,0.00592976) (13,0.00303729)};
+\addplot[c2,no marks,thick] coordinates {(1,0.1936) (13,0.0033)};
+\addlegendentry{b = 3, rate = 0.712/ply}
+\addplot[c3,mark=*,mark size=1.2pt] coordinates {(1,0.163303) (2,0.157082) (3,0.0861975) (4,0.0691328) (5,0.0407448) (6,0.0291594) (7,0.0181821) (8,0.0124658) (9,0.00789804) (10,0.00525994) (11,0.00275489)};
+\addplot[c3,no marks,thick] coordinates {(1,0.1633) (11,0.0026)};
+\addlegendentry{b = 4, rate = 0.662/ply}
+\end{semilogyaxis}
+\end{tikzpicture}

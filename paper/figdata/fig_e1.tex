@@ -1,0 +1,17 @@
+\begin{tikzpicture}
+\begin{axis}[width=0.92\linewidth,height=5.4cm,tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize},grid=both,major grid style={black!12},minor grid style={black!5},
+ xlabel={depth $d$},ylabel={per-depth exponent $N_d^{1/d}$ (mean over 100 trees)},legend pos=north west,xtick={8,10,12,14,16,18,20},legend style={at={(0.5,-0.3)},anchor=north},legend columns=3]
+\addplot[no marks, dashed, black!60] coordinates {(7,1.6180) (21,1.6180)};
+\addlegendentry{$R_{2}$ (random limit)}
+\addplot[no marks, dotted, black!60] coordinates {(7,1.4142) (21,1.4142)};
+\addlegendentry{perfect limit $\sqrt{2}$}
+\addplot[c1,thick,mark=*,mark size=1.2pt,error bars/.cd,y dir=both,y explicit] coordinates {(8,1.54888) +- (0,0.00253785) (10,1.53463) +- (0,0.00287892) (12,1.51927) +- (0,0.00263149) (14,1.51778) +- (0,0.00290168) (16,1.51955) +- (0,0.00299215) (18,1.52512) +- (0,0.00233135) (20,1.53375) +- (0,0.00211098)};
+\addlegendentry{absolute noise, $\sigma$=0.02}
+\addplot[c2,thick,mark=square*,mark size=1.2pt,error bars/.cd,y dir=both,y explicit] coordinates {(8,1.53622) +- (0,8.59466e-05) (10,1.51408) +- (0,0.00036069) (12,1.49777) +- (0,0.000309902) (14,1.48604) +- (0,0.000195208) (16,1.4771) +- (0,0.000245512) (18,1.47008) +- (0,0.000201345) (20,1.46429) +- (0,0.000123855)};
+\addlegendentry{scale noise, $\sigma$=0.02}
+\addplot[c3,thick,mark=triangle*,mark size=1.2pt,error bars/.cd,y dir=both,y explicit] coordinates {(8,1.79384) +- (0,0.00459836) (10,1.77817) +- (0,0.00335783) (12,1.76046) +- (0,0.00275475) (14,1.74392) +- (0,0.00225373) (16,1.73209) +- (0,0.00213658) (18,1.72417) +- (0,0.00203346) (20,1.71636) +- (0,0.00184373)};
+\addlegendentry{random noise}
+\addplot[c4,thick,mark=diamond*,mark size=1.2pt,error bars/.cd,y dir=both,y explicit] coordinates {(8,1.5361) +- (0,6.6949e-17) (10,1.51333) +- (0,4.46326e-17) (12,1.49733) +- (0,2.23163e-17) (14,1.48558) +- (0,2.23163e-17) (16,1.47665) +- (0,2.23163e-17) (18,1.46965) +- (0,4.46326e-17) (20,1.46405) +- (0,4.46326e-17)};
+\addlegendentry{perfect noise}
+\end{axis}
+\end{tikzpicture}

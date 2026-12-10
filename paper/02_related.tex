@@ -1,0 +1,75 @@
+\section{Related Work}\label{sec:related}
+
+The theory of alpha-beta on random game trees is settled, and imperfect
+ordering has exactly one analytic treatment to date---Reinefeld and
+Marsland's minimal-window model~\cite{reinefeld1987}---alongside one named
+open problem, from 1982.
+We place each in turn.
+
+Pearl's programme of probabilistic analysis of game-searching
+strategies~\cite{pearl1980,pearl1982} derives the random-ordering exponent
+$R_b$ under the assumption that every ranking of a node's children is equally
+likely: the ordering is a built-in assumption of the model, never a variable,
+and ``perfect ordering'' does not appear.
+The two endpoints of the present study are the classical results on that
+programme.
+Under perfect move ordering, the search expands the minimal tree and the
+number of examined leaves is $b^{\lceil d/2\rceil}+b^{\lfloor d/2\rfloor}-1$,
+giving the exponent $\sqrt{b}$~\cite{knuth1975}.
+Under uniformly random ordering, the exponent is $R_b=\xi_b/(1-\xi_b)$ with
+$\xi_b$ the positive root of $x^b+x-1=0$~\cite{pearl1982,pearl1980}, and
+Baudet's analysis~\cite{baudet1978} shows that deep cut-offs are second
+order, so the exponent is unchanged by the details of the window discipline.
+The analysis has also been widened to AND-OR graphs, whose partially
+ordered values model games of incomplete
+information~\cite{li2022}; the present paper keeps the classical uniform
+game tree, where the values are total.
+Newborn~\cite{newborn1977} studied a different axis of the same model, the
+dependence of terminal values on the branch; we fix the values as iid and
+continuous and vary the order instead.
+
+The nearest prior work is the minimal-window analysis of Reinefeld and
+Marsland~\cite{reinefeld1987}, which extends the Knuth--Moore node typing to
+``averagely ordered'' trees.
+They derive recursive node-count equations parameterised by two fitted
+descriptors---$g$, the extra expansions at cut nodes, and $r$, the frequency
+of principal-variation changes---and evaluate them numerically at depth 7.
+What their analysis left open is precisely the present question: $g$ and $r$
+are phenomenological descriptors fitted to an assumed tree, not derived from a
+generative ordering model; no asymptotic exponent is extracted; and neither
+endpoint is recovered as a limit of their parameters.
+Our Mallows family provides the missing generative model: a strongly ordered
+tree in the sense of that work sits near the perfect end of our curve, whose
+exponent tends to $\sqrt{b}$ (\Cref{thm:mallows}), so their regime is
+subsumed qualitatively by a point on the curve.
+Marsland and Campbell~\cite{marsland1982} define ``strongly ordered'' trees
+by two fixed constants---the best move is first 70\% of the time, and in the
+first quarter 90\% of the time---and state the open problem in as many words:
+the performance of alpha-beta on random trees has a solid theoretical basis,
+but for strongly ordered trees only empirical data exist.
+For $b=2$, where the Mallows model reduces to a two-permutation mixture
+(\Cref{cor:b2}), a single such constant pins down a unique point on the
+curve.
+The empirical line continues with the best-first fixed-depth experiments of
+Plaat, Schaeffer, Pijls and de~Bruin~\cite{plaat1996}.
+
+The modern line is algorithms with predictions, which has so far addressed
+search outside game trees: search games with adversarial
+targets~\cite{angelopoulos2024}; target-location tree search, first with a
+point prediction~\cite{dinitz2026} and then with a predicted distribution
+of unknown quality, whose overhead has a matching upper and lower
+bound~\cite{dinitz2026b}; and tree navigation under permanently noisy local
+advice, where the expected cost undergoes a phase transition in the noise
+level~\cite{boczkowski2021}.
+In all of these the predicted object is the target or its location, not the
+order of the moves.
+Practical game programs obtain move ordering from domain heuristics,
+move-history tables, or learned models; the quality of that ordering is the
+quantity our parameter measures, and \Cref{thm:safeguard} is, to our
+knowledge, the first consistency/robustness frontier of this kind for a
+pruning search.
+Finally, the nearest probabilistic game-tree results checked at the planning
+stage concern the value, not the cost, of the search: the finite-depth
+behaviour of alpha-beta on random trees~\cite{boige2025}, noisy min-max
+games on trees~\cite{angel2026}, and the parity oscillation of minimax on
+random trees~\cite{levene2023}; all leave the exponent untouched.

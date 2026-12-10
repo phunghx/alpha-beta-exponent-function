@@ -1,0 +1,102 @@
+\section{Discussion}\label{sec:discussion}
+
+The dichotomy is not a technicality: it explains four decades of silence on
+strongly ordered trees, and it makes a scale-free ordering model a
+necessity rather than a modelling convenience.
+
+The empirical literature has long described ``strongly ordered'' trees by
+fixed constants---the best move is first a high fraction of the time---and
+the nearest analytic treatment parameterised the same phenomenon by
+descriptors fitted to an assumed tree rather than derived from a generative
+model.
+Neither route yields an asymptotic exponent, and the reason is now clear.
+\Cref{thm:crossover} shows that ordering quality degraded on an
+\emph{absolute} value scale is asymptotically worthless: any fixed
+absolute-scale perturbation is swamped by the shrinking spread of sibling
+subtree values, so the exponent is the random-ordering value $R_b$ for
+every positive noise level (for $2\le b\le460$), the crossover to $R_b$
+being governed by the geometric spread decay of \Cref{fig:e3}.
+An empirical description of ordering quality that amounts to an
+absolute-scale perturbation therefore cannot move the exponent, which is
+why such descriptions, however precise, have not produced one.
+The absolute-side dichotomy is what points to \emph{rank-scale} ordering
+quality as the lever, and the Mallows family supplies exactly such a
+scale-free parameter: a single $\theta$ (for $b=2$, a single probability
+$q$) whose exponent equals $R_b$ at $\theta=0$, tends to $\sqrt b$ as
+$\theta\to\infty$, and lies below $R_b$ beyond an explicit threshold
+(\Cref{thm:mallows}); the full monotone interpolation is supported by the
+measured curves but remains conjectural (\Cref{conj:mono}).
+For a practitioner the consequence is direct: to predict or control the
+asymptotic cost of a game search, ordering quality should be measured on
+the rank scale---how concentrated the distribution over child orders is
+around the best-first order---not on the value scale; and the field's
+strongly-ordered constants, read as a statement about the distribution over
+orders, locate a point on the curve rather than an unanalysed regime.
+
+The results have limits, which we state plainly.
+The experiments are on synthetic iid-continuous uniform trees; real game
+trees have correlated, branch-dependent values, and the geometric spread
+decay of \Cref{fig:e3}---the single measurable input on which the
+mechanism depends---is verified here only on the synthetic model.
+But the model is precisely the one in which both endpoints were derived, so
+the results are stated in the field's own terms, and the spread decay is a
+quantity that can be checked on any tree.
+The theorems are proved for full alpha-beta, the procedure the
+experiments run; SCOUT enters only through a one-sided comparison
+(\Cref{thm:scout}).
+
+Three limits of the theory deserve a plain statement.
+The lower half of the crossover theorem assumes $\lambda_bR_b<\sqrt b$,
+checked numerically for $2\le b\le460$; it covers every practical
+branching factor, but the assumption is an artefact of the worst-case
+certificate bound in the proof, not of the phenomenon.
+For the Mallows and safeguarded models we do not prove that the limit
+exists, and state every bound for the $\liminf$ and the $\limsup$.
+And the per-tree exponent reported by the experiments is related to
+$(\E N_d)^{1/d}$ by Jensen's and Markov's inequalities only
+(\Cref{thm:limit}).
+The exponents are finite-depth estimates, corrected by a method fixed
+before the runs and validated on the random-ordering control; the
+correction itself carries non-negligible uncertainty (the random baseline's
+Richardson value overshoots $R_2$ by $1.7\%$).
+The first version of the ordering models drew from a random-number
+stream whose draws were not independent; every experiment that uses the
+stream was rerun with a corrected one (\Cref{sec:experiments}).
+The $b=2$ closed form is a corollary, not a headline, because the $b=2$
+case is the one most likely to exist as folklore.
+For the safeguarded frontier, consistency, graceful degradation and
+nullification are proved, and at $b=2$ the whole frontier reduces to the
+one-parameter curve $\rho_2(q)$.
+The two pre-registered shape predictions are not met, and the reduction
+explains why: for corruption rates above
+$\tfrac12$ the advice is worse than random order, so mixing in random
+order lowers the exponent.
+The interior dip that the first version of E4 reported is gone: it was an
+artefact of the random-number stream, not a property of the search.
+
+Stepping back through the arc of the paper: the asymptotic cost of
+alpha-beta was known at exactly two points, and the interval between them,
+where every practical move-ordering heuristic lives, had no theory; the
+obstacle was that ``in between'' was ambiguous, because ordering quality
+can be measured on an absolute or a rank scale.
+The question Marsland and Campbell named in 1982 is settled on the
+absolute scale and at both ends of the rank scale, for the generative
+ordering models considered here, and the answer is asymmetric.
+On the absolute scale the exponent is $R_b$ for every positive noise
+(for $2\le b\le460$), with the finite-depth crossover to $R_b$ governed
+by the geometric decay of the sibling spread, and the map is
+discontinuous at the single point $\sigma=0$.
+On the rank scale, the Mallows exponent is $R_b$ at the uniform end and
+tends to $\sqrt b$ at the perfect end, the $b=2$ case is a
+two-permutation mixture and the large-$b$ gap between the two endpoints
+diverges; the interior is conjectured (\Cref{conj:dichotomy},
+\Cref{conj:mono}).
+The field's strongly-ordered constants can be read as a point of the
+Mallows family, and the nearest prior analytic treatment as a qualitative
+special case of it.
+
+The take-home is a necessity, not a convenience: a scale-free, rank-scale
+ordering model is what the asymptotic cost of alpha-beta responds to.
+Measure ordering on the rank scale and a nearly perfect ordering gives an
+exponent near $\sqrt b$; measure it on the value scale and the exponent is
+the random-ordering value, however good the ordering appears.

@@ -1,0 +1,88 @@
+\section{Introduction}\label{sec:intro}
+
+The asymptotic cost of alpha-beta pruning is known at exactly two points.
+With the best child examined first at every node, the search expands the
+minimal tree of Knuth and Moore~\cite{knuth1975} and the number of examined
+leaves grows like $b^{d/2}$, so the exponent is $\sqrt{b}$.
+With the children examined in a uniformly random order, the exponent is the
+random-ordering branching factor $R_b$ of Pearl~\cite{pearl1982} and
+Baudet~\cite{baudet1978}, where $R_b=\xi_b/(1-\xi_b)$ and $\xi_b$ is the
+positive root of $x^b+x-1=0$.
+
+Every practical move-ordering heuristic lives strictly between these two
+points, yet the exponent there has no theory: the interval was named as an
+open problem by Marsland and Campbell in 1982~\cite{marsland1982}, and it has
+not been closed since.
+
+Two obstacles stand in the way.
+The first is that ``in between'' is ambiguous.
+The quality of an ordering can be measured on an \emph{absolute} value scale,
+by adding fixed-scale noise to the child values, or on a \emph{rank} scale, by
+perturbing the ranks of the children.
+The two measures behave differently, and the natural absolute measure turns
+out to be asymptotically worthless: a fixed absolute noise is swamped by the
+shrinking spread of sibling subtree values, so the effective ordering is
+asymptotically uniform and the exponent collapses to $R_b$.
+A rank-based measure does move the exponent: an ordering that is nearly
+perfect on the rank scale gives an exponent near $\sqrt b$.
+
+The second obstacle is technical.
+The standard analysis bakes a uniform random ordering into the model, so the
+children that are actually searched are exchangeable with a random child.
+Under a biased order this exchangeability fails: the searched children are
+value-biased, and Pearl's decomposition must be redone rather than cited, with
+the bias carried explicitly.
+
+To learn how the alpha-beta exponent depends on the quality of the move
+ordering, we make the ordering a parameter of the model and analyse the
+resulting search on the uniform $b$-ary game tree with iid continuous leaf
+values---the same model in which both endpoints were derived.
+We prove a finite-depth crossover theorem for absolute-scale noise, bounds
+for a Mallows rank-ordering model that settle both of its ends, and a
+consistency/robustness frontier for alpha-beta under possibly adversarial
+ordering advice; each is compared with simulations whose success criteria
+were fixed before the runs.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A finite-depth \emph{crossover theorem} (\Cref{thm:crossover}): under
+    absolute-scale ordering noise the sibling value spread decays geometrically
+    with height, the crossover to random ordering occurs at a height
+    $h_\sigma=\Theta(\log(1/\sigma))$ independent of the tree depth, and the
+    expected leaf count is that of random ordering on the top $d-h_\sigma-O(1)$
+    plies, up to a factor that depends on $\sigma$ but not on $d$; the
+    exponent is $R_b$ for every
+    $\sigma>0$ (for $2\le b\le460$; at most $R_b$ for every $b$).
+    The resulting discontinuity at zero noise, and its contrast with the
+    rank scale, are \Cref{cor:dichotomy-abs}; the rank-scale interior is
+    \Cref{conj:dichotomy}.
+  \item \emph{Mallows bounds} (\Cref{thm:mallows}): under a
+    Mallows-$\theta$ rank-ordering model the exponent is at least $\sqrt b$,
+    equals $R_b$ at $\theta=0$, tends to $\sqrt b$ as $\theta\to\infty$
+    at an explicit exponential rate, and lies below $R_b$ beyond an explicit
+    threshold; the tool is a three-role recursion for near-best-first
+    orderings (\Cref{lem:nearperfect}).
+    A $b=2$ two-permutation reduction is a corollary (\Cref{cor:b2}) and
+    the large-$b$ behaviour is a proposition (\Cref{prop:largeb}).
+    The full sandwich and strict monotonicity in $\theta$ are conjectured
+    (\Cref{conj:mono}).
+  \item A \emph{safeguarded ordering frontier} (\Cref{thm:safeguard}): for
+    alpha-beta given move-ordering advice that may be corrupted, a scheme
+    that mixes the advised order with random order at rate $\varepsilon$ is
+    consistent (no mixing, no corruption: the exponent is the
+    perfect-ordering value $\sqrt{b}$) and is nullified (full mixing: the
+    exponent is the random-ordering value $R_b$ regardless of the corruption
+    probability), and it degrades gracefully: the exponent tends to
+    $\sqrt b$ as the mixing and corruption rates vanish.
+    For $b=2$ the frontier reduces to a single parameter, which explains
+    its measured shape, including the two pre-registered predictions it
+    does not meet.
+    This is, to our knowledge, the first algorithms-with-predictions result
+    for a pruning search.
+  \item An experimental program (\Cref{sec:experiments}) of four pre-registered
+    runs on the searchlib H2 harness, whose success criteria were fixed in
+    advance and are reported whether or not they were met.
+    A defect in the random-number stream of the ordering models was found
+    during revision, and every affected experiment was rerun with a
+    corrected stream.
+\end{itemize}

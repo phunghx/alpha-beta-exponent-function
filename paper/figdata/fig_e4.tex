@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\begin{axis}[width=0.92\linewidth,height=5.4cm,tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize},grid=both,major grid style={black!12},minor grid style={black!5},
+ xlabel={mixing rate $\varepsilon$},ylabel={exponent $N_d^{1/d}$},legend pos=north west]
+\addplot[c1,thick,mark=*,mark size=1.2pt] coordinates {(0,1.47665) (0.1,1.51314) (0.25,1.55916) (0.5,1.62303) (0.75,1.67795) (1,1.73489)};
+\addlegendentry{p = 0.0}
+\addplot[c1,no marks,thin,dashed,opacity=0.6] coordinates {(0,1.47665) (0.1,1.50219) (0.25,1.54051) (0.5,1.60437) (0.75,1.66823) (1,1.73209)};
+\addplot[c2,thick,mark=*,mark size=1.2pt] coordinates {(0,1.62716) (0.1,1.6329) (0.25,1.65062) (0.5,1.68102) (0.75,1.70699) (1,1.73277)};
+\addlegendentry{p = 0.25}
+\addplot[c2,no marks,thin,dashed,opacity=0.6] coordinates {(0,1.62716) (0.1,1.63766) (0.25,1.65339) (0.5,1.67963) (0.75,1.70586) (1,1.73209)};
+\addplot[c3,thick,mark=*,mark size=1.2pt] coordinates {(0,1.7329) (0.1,1.73435) (0.25,1.73436) (0.5,1.73331) (0.75,1.73262) (1,1.7334)};
+\addlegendentry{p = 0.5}
+\addplot[c3,no marks,thin,dashed,opacity=0.6] coordinates {(0,1.7329) (0.1,1.73282) (0.25,1.7327) (0.5,1.7325) (0.75,1.73229) (1,1.73209)};
+\addplot[c4,thick,mark=*,mark size=1.2pt] coordinates {(0,1.83379) (0.1,1.82841) (0.25,1.81191) (0.5,1.78381) (0.75,1.75951) (1,1.73606)};
+\addlegendentry{p = 0.75}
+\addplot[c4,no marks,thin,dashed,opacity=0.6] coordinates {(0,1.83379) (0.1,1.82362) (0.25,1.80837) (0.5,1.78294) (0.75,1.75752) (1,1.73209)};
+\addplot[c5,thick,mark=*,mark size=1.2pt] coordinates {(0,1.93052) (0.1,1.91117) (0.25,1.88194) (0.5,1.83901) (0.75,1.78375) (1,1.73247)};
+\addlegendentry{p = 1.0}
+\addplot[c5,no marks,thin,dashed,opacity=0.6] coordinates {(0,1.93052) (0.1,1.91068) (0.25,1.88091) (0.5,1.83131) (0.75,1.7817) (1,1.73209)};
+\addlegendentry{P4 bound (dashed)}
+\end{axis}
+\end{tikzpicture}

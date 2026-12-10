@@ -1,0 +1,138 @@
+\section{Preliminaries}\label{sec:prelim}
+
+We work on the uniform $b$-ary game tree with iid continuous leaf values---the
+same model in which both endpoints of the exponent were derived---and
+parameterise the one ingredient the classical analysis takes for granted: the
+order in which the children of each node are examined.
+
+\begin{definition}[Tree model]\label{def:model}
+Let $T_{b,d}$ be the uniform $b$-ary tree of depth $d$: the root has depth
+$0$, the leaves depth $d$, and each internal node has $b$ children.
+The root is a MAX node; a node at depth $k$ is MAX when $k$ is even and MIN
+otherwise.
+The leaf values are iid $\mathrm{U}[0,1]$ (iid and continuous; the uniform
+law is the choice used in the experiments, and the results below use only
+continuity).
+A node at depth $k$ has height $h=d-k$, the number of plies above the leaves.
+For a node $v$, let $V(v)$ be its minimax value and $\mathcal{L}(v)$ the set
+of leaves in its subtree.
+\end{definition}
+
+\begin{definition}[Cost and exponent]\label{def:cost}
+A \emph{windowed search} of a node $v$ with window $[\alpha,\beta)$ is the
+standard depth-first alpha-beta procedure that determines whether $V(v)$
+lies in, and where within, the window, reading the value of a leaf exactly
+when the recursion reaches it.
+Alpha-beta on $T_{b,d}$ is the windowed search of the root with window
+$(-\infty,\infty)$.
+Let $N_d$ be the number of leaves whose values are read.
+The \emph{exponent} of a search model $\mathcal{M}$ (a rule that fixes, at
+every node, the order in which its children are examined, possibly
+randomly) is
+\begin{equation}\label{eq:exponent}
+  \rho_b(\mathcal{M}) \defeq \lim_{d\to\infty} \bigl(\E N_d\bigr)^{1/d},
+\end{equation}
+when the limit exists, and otherwise
+$\overline{\rho}_b(\mathcal{M})$ and $\underline{\rho}_b(\mathcal{M})$ for
+the $\limsup$ and $\liminf$ of $(\E N_d)^{1/d}$; \Cref{thm:limit} bounds
+both for every model used in this paper and says where the limit is known
+to exist.
+The exponent is the per-depth growth factor of the expected leaf count:
+$\E N_d$ grows exponentially in $d$ with base $\rho_b(\mathcal{M})$, so
+$\rho_b(\mathcal{M})$ acts as the search's \emph{effective branching
+factor}, with the classical endpoints $\sqrt b$ (perfect order) and $R_b$
+(random order) below.
+\end{definition}
+
+The two endpoints are the classical results, which we cite and do not
+re-prove.
+\begin{itemize}
+  \item \emph{Perfect ordering} (best child first at every node): the search
+    expands exactly the Knuth--Moore minimal tree,
+    $\km(b,d)\defeq b^{\lceil d/2\rceil}+b^{\lfloor d/2\rfloor}-1$ leaves, so
+    $\rho_b = \sqrt{b}$~\cite{knuth1975}.
+    The same count is a lower bound for alpha-beta under \emph{any} ordering.
+  \item \emph{Random ordering} (children examined in a uniformly random
+    permutation at every node, independently across nodes):
+    $\rho_b = R_b \defeq \xi_b/(1-\xi_b)$, where $\xi_b\in(0,1)$ is the
+    positive root of $x^b+x-1=0$~\cite{pearl1982,pearl1980,baudet1978};
+    numerically $R_2=1.6180$, $R_3=2.1479$, $R_4=2.6297$.
+\end{itemize}
+We also use Pearl's SCOUT variant: the first child is \emph{evaluated in
+full}---a full-window pruned alpha-beta search of the child's subtree, not
+a leaf-by-leaf minimax evaluation---and each further child is first
+subjected to a boolean \emph{TEST} (a zero-width window at the running
+value) and is evaluated in full only if the test passes.
+We compare SCOUT with full alpha-beta in \Cref{thm:scout}; every theorem
+is proved for full alpha-beta directly.
+
+\paragraph{Ordering models.}
+Write the child values of a MAX node as $V_1,\dots,V_b$ (a MIN node is
+symmetric, by negation).
+The order is a permutation of the children, examined left to right.
+\begin{itemize}
+  \item \emph{Absolute noise} $\mathrm{abs}(\sigma)$: children are ranked by
+    $V_i+\sigma Z_i$ with $Z_i$ iid $\mathcal{N}(0,1)$, independent across
+    nodes and children.
+    The noise scale $\sigma>0$ is fixed on the value scale, so the order
+    depends on the values themselves, not only on their ranks.
+  \item \emph{Scale-relative noise} $\mathrm{scale}(\sigma)$: children are
+    ranked by $V_i+\sigma S_{k+1} Z_i$, where $S_{k+1}$ is the standard
+    deviation of all subtree values at the children's level, estimated from
+    the tree itself (a stated choice; the scale is the spread of the signal,
+    so the signal-to-noise ratio is the same at every height).
+    This is the level-normalised probe model of the planning stage; it is not
+    the Mallows model, and it is not an implementable ordering rule: ranking
+    the children by their values $V_i$ requires the child subtrees to be
+    already known in full.
+  \item \emph{Mallows rank model} $\mathrm{mallows}(\theta)$: the order is a
+    permutation $\pi$ drawn with the Mallows weights
+    $\Prob(\pi)\propto \exp(-\theta\, d(\pi,\pi_0))$, where $\pi_0$ is the
+    perfect (best-first) ranking and $d$ is a position-weighted permutation
+    distance with $d=0$ iff $\pi=\pi_0$ and $0<d\le 1$ otherwise
+    (the prefix-overlap variant used in the experiments; the choice of $d$
+    affects the interpolation shape but never the endpoints; the strict
+    monotonicity in $\theta$ remains \Cref{conj:mono}).
+    $\theta=0$ is the uniform distribution over all $b!$ orders and
+    $\theta\to\infty$ concentrates on $\pi_0$~\cite{mallows1957}.
+    The distance is computed from the positions of the children in the
+    best-first ranking, so the normaliser $Z_b(\theta)$ and the
+    probability $1/Z_b(\theta)$ of the best-first order do not depend on
+    the values.
+    The Mallows model has also been analysed on search trees, where the
+    height of a tree built from a Mallows permutation has a three-regime
+    asymptotic~\cite{addarioberry2021}.
+  \item \emph{Safeguarded advice} $\mathrm{safe}(\varepsilon,p)$: the
+    advice is the perfect order; at each node, independently, with
+    probability $\varepsilon$ the safeguard replaces it by a uniform random
+    permutation, and otherwise the advice is used unless it is corrupted,
+    which happens with probability $p$ and replaces it by the worst order
+    (the exact reverse of best-first).
+    The per-node policy is thus the mixture
+    $\varepsilon\cdot\mathrm{random} + p(1-\varepsilon)\cdot\mathrm{worst}
+    + (1-p)(1-\varepsilon)\cdot\mathrm{perfect}$.
+\end{itemize}
+
+\paragraph{Sibling spread.}
+For a level at height $h$, let $S_h$ be the standard deviation of the node
+values over all nodes of that level (the sibling spread at height $h$).
+Under the model of \Cref{def:model}, $S_h$ is deterministic in $b$ and $h$ up
+to sampling and decays geometrically in $h$:
+$S_h\le C_b\,\lambda_b^{\,h}$ for a rate $\lambda_b\in(0,1)$ depending only
+on $b$ (\Cref{lem:spread}), with the matching lower bound for $h$ large
+(used in \Cref{thm:crossover}).
+
+\paragraph{Finite-depth correction.}
+The per-depth exponent $N_d^{1/d}$ is biased upward at finite depth.
+Two corrections, fixed before the runs, are used before any endpoint claim.
+(i) An \emph{explicit bias term}: every model is corrected by subtracting
+$\mathrm{bias}_{\mathrm{random}}(b,d)$, the upward bias of the
+random-ordering series measured on its own rows at the same depth, and the
+perfect rows are cross-checked against the exact
+$\mathrm{bias}_{\mathrm{perfect}}(b,d)=\km(b,d)^{1/d}-\sqrt{b}$.
+(ii) A \emph{Richardson cross-check} under the $1/d$ convergence model: given
+estimates $e_1,e_2$ at depths $d_1<d_2$, the extrapolated limit is
+$e_2 - d_1(e_1-e_2)/(d_2-d_1)$, which is exact for sequences of the form
+$L+c/d$.
+The correction itself carries non-negligible uncertainty, which is reported
+where it matters (\Cref{sec:experiments}).
