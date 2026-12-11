@@ -1,12 +1,14 @@
-Alpha-beta pruning has a known asymptotic cost at exactly two points:
-$\sqrt{b}$ under perfect move ordering and $R_b$ under random ordering.
+Alpha-beta pruning is central to game-tree search; its asymptotic cost is
+known at exactly two points: $\sqrt{b}$ under perfect move ordering and
+$R_b$ under random ordering.
 The exponent in between, where every practical move-ordering heuristic
 lives, has no theory; the interval was named open in 1982.
 Two obstacles stand in the way.
 First, ``in between'' is ambiguous: ordering quality can be measured on an
 absolute value scale or on a rank scale.
 Second, the classical analysis assumes the random order.
-We make the ordering a parameter of the model and show that the two scales
+We make the ordering a parameter of the model.
+We derive the exponent of each resulting search, and the two scales
 behave in opposite ways.
 On the absolute scale, a fixed noise is swamped by the geometric decay of
 the sibling value spread.
@@ -19,5 +21,5 @@ rate, as the order approaches the best-first order.
 A safeguarded scheme for corrupted ordering advice is consistent, degrades
 gracefully, and is nullified at full mixing; for $b=2$ its frontier reduces
 to one parameter, which the measurements follow.
-The question named in 1982 is thus settled on the absolute scale and at
-both ends of the rank scale; the rank-scale interior is open.
+We therefore settle the question named in 1982 on the absolute scale and
+at both ends of the rank scale; the rank-scale interior is open.
