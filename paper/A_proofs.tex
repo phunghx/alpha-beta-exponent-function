@@ -287,6 +287,9 @@ $a^{\mathrm{SCOUT}}_h\ge\E\,\mathrm{Full}(c_{\pi(1)})
 =a^{\mathrm{AB}}_{h-1}$, and the two exponents coincide (both are $R_b$).
 Under a value-dependent order the first child is value-biased, and we do
 not claim the reverse inequality.
+The upper bound itself is order-independent: it sums over all children of
+$v$, so it uses neither an optimality of best-first order for a zero-width
+window nor any bound on the cost of an inversion.
 \end{proof}
 
 \subsection{The finite-depth crossover}
@@ -1086,6 +1089,9 @@ through the positions of the children in the best-first ranking, so
 $Z_b(\theta)$ does not depend on the values, and the orders at different
 nodes are drawn independently.
 \Cref{lem:nearperfect} applies with $\eta=\eta_b(\theta)=1-1/Z_b(\theta)$.
+The role recursion of \Cref{lem:nearperfect} needs only this marginal
+probability of the best-first order; no coupling of the Mallows draw with
+a uniform draw is used, and none is needed.
 
 \emph{(ii)}
 At $\theta=0$ the Mallows law is uniform over the $b!$ orders, which is

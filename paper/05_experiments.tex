@@ -332,7 +332,7 @@ $b=2$ $\varepsilon\times p$ grid (64 trees per cell) was run at depths $20$
 and $24$, with the corrected stream (Table~\ref{tab:e4d}).
 The shape is that of depth $16$ at both depths: the exponent rises with
 $\varepsilon$ for $p\le0.25$, is flat at $p=0.5$ (between $1.7120$ and
-$1.7173$ at depth $20$, between $1.6985$ and $1.7029$ at depth $24$), and
+$1.7173$ at depth $20$, between $1.6986$ and $1.7029$ at depth $24$), and
 falls for $p\ge0.75$.
 The $b=2$ reduction holds at both depths: the ten cells with $q=\tfrac12$
 are homogeneous (Cochran's $Q$ gives $p=0.33$ at depth $20$ and $p=0.13$ at
@@ -387,6 +387,82 @@ $b$: the geometric-decay mechanism survives the common-branch
 structure, while the specific iid rate $\lambda_b=\xi_b^{-1/2}$ of
 \Cref{lem:spread} is a property of the iid model, not of the mechanism.
 
+\paragraph{E4e: the per-node reproduction behind the one-parameter curve.}
+The $b=2$ reduction of \Cref{thm:safeguard}(iv) says that the frontier is a
+function of the mixing weight $q$ alone; as a further post-review follow-up
+(not pre-registered) we measure that one-dimensional account at the level of
+individual nodes.
+The E4 ($d=16$) and E4d ($d=24$) $b=2$ searches are re-run on the same
+trees --- identical seeds, corrected stream --- with per-node
+instrumentation: for every examined internal node we record its role (exact,
+cut or all, at entry), whether the order used was best-first, and the number
+of leaves read in its subtree during the search, the node's reproduction
+(Table~\ref{tab:e4e}, Figure~\ref{fig:e4e}).
+The per-tree leaf counts equal the canonical E4/E4d rows exactly ($1920$ of
+$1920$ trees), so the instrumented search is the E4 search with a counter
+added.
+
+Three facts.
+First, the fraction of best-first nodes is $q$ in every cell (maximum
+deviation $1.8$ standard errors at depth $16$, $2.1$ at depth $24$), so the
+safeguard realizes the designed mixture.
+Second, the seven cells that realize $q=\tfrac12$ --- the three pure-random
+cells and the four mixed cells at $p=\tfrac12$ --- are statistically
+indistinguishable (the deviation between any two cells is at most $1.6$
+and $1.9$ standard errors, over $448$ trees); at $b=2$ they share the same
+per-node law, each
+node using the value order with probability $\tfrac12$, and the measurement
+confirms that the search realizes it.
+Third, the mean reproduction $m(q)$ is a smooth, strictly decreasing,
+single-variable function of $q$: every one of the eight adjacent drops
+exceeds $10^2$ combined standard errors, from $m=14.03$ at $q=0$
+(worst-first) to $m=6.49$ at $q=1$ (best-first) at depth $16$, and from
+$20.58$ to $9.61$ at depth $24$.
+The pre-registered affine refinement $m=A+Bq$ is not met (maximum residual
+$0.55$ leaves per node at depth $16$ and $0.32$ at depth $24$, beyond two
+standard errors at most interior values of $q$): the per-order costs
+$m_{\mathrm{BF}}(q)$ and $m_{\mathrm{NB}}(q)$ are themselves smooth
+functions of $q$, because a node's window, and hence the subtree its search
+reads, depends on the order used at its ancestors and siblings.
+The mechanism is in the role decomposition: as $q$ falls from $1$ to $0$,
+the share of wide-window exact-role nodes rises (from $1.3\%$ to $13.1\%$
+at depth $16$, from $0.1\%$ to $2.7\%$ at depth $24$) and the per-node
+reproduction of cut nodes rises ($4.45$ to $7.69$ at depth $16$, $7.02$ to
+$13.22$ at depth $24$); and the nodes that used the advice are cheaper than
+the others at every $q$ ($m_{\mathrm{NB}}-m_{\mathrm{BF}}$ between $1.9$
+and $2.7$ leaves at depth $16$, between $3.2$ and $4.5$ at depth $24$).
+
+For the dip: in the first stream (before the correction) the effective
+best-first probability at $p=\tfrac12$ was $0.50$, $0.55$, $0.62$, $0.75$,
+$0.63$, $0.50$ across $\varepsilon=0$, $0.1$, $0.25$, $0.5$, $0.75$, $1$ ---
+non-monotone, peaking at $\varepsilon=0.5$ --- while in the corrected
+stream $q(\varepsilon)=\tfrac12$ exactly, for every $\varepsilon$.
+Composing the measured $m(q)$ with the first stream's $q(\varepsilon)$
+reproduces the reported dip; in the corrected stream $q$ is $\tfrac12$ for
+every $\varepsilon$ at $p=\tfrac12$, and the curve is flat there
+(exponent $1.7326$--$1.7344$ at depth $16$, $1.6986$--$1.7029$ at depth
+$24$).
+The dip was the stream artefact, and the one-parameter account of
+\Cref{thm:safeguard}(iv) holds at the per-node level.
+
+\begin{figure}[t]
+\centering
+\input{figdata/fig_e4e}
+\caption{E4e: the mean number of leaves read in the subtree of an examined
+node, against the best-first probability $q$ ($b=2$), at depths $16$ and
+$24$.
+Solid: all examined nodes; dashed: the nodes that used the best-first order
+and the other order.
+The curve is smooth and strictly decreasing in $q$, and the per-order costs
+are themselves smooth functions of $q$.
+Standard errors of $m_{\mathrm{all}}$ are at most $0.016$ (depth $16$) and
+$0.012$ (depth $24$).
+Seeds are the E4/E4d seeds, base seed $4600000$.}
+\label{fig:e4e}
+\end{figure}
+
+\input{figdata/tab_e4e}
+
 \paragraph{Summary.}
 Of the four pre-registered experiments, E3 is met (the mechanism), and the
 one-sided guarantees of E4 (P1, P2) hold in the rerun with the corrected
@@ -400,7 +476,9 @@ E2 meets its endpoint criterion for every $b$ and its monotonicity
 criterion for $b=4$; under one consistent correction monotonicity holds
 for all three $b$.
 The post-review follow-ups add that the frontier keeps its shape at depths
-$20$ and $24$ (E4d) and that the E3 geometric decay survives
-branch-dependent values (E5).
+$20$ and $24$ (E4d), that the per-node reproduction behind the one-parameter
+curve is a smooth function of $q$ alone, with the first version's dip
+explained by its non-monotone effective $q$ (E4e), and that the E3 geometric
+decay survives branch-dependent values (E5).
 The load-bearing results are E3's clean geometric decay, the mechanism of
 the crossover, and the E4/E4d collapse onto the one-parameter curve.

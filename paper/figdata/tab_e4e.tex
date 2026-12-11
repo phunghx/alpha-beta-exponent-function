@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+$q$ & $m_{\mathrm{BF}}$ & $m_{\mathrm{NB}}$ & $m_{\mathrm{all}}$ & $N_d^{1/d}$ \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Depth 16}} \\
+1.000 & 6.4940 & n/a & 6.4940 & 1.4766 \\
+0.875 & 7.5263 & 10.1213 & 7.8485 & 1.5592 \\
+0.750 & 8.3805 & 10.2974 & 8.8617 & 1.6230 \\
+0.625 & 8.8739 & 10.9909 & 9.6660 & 1.6779 \\
+0.500 & 9.3830 & 11.6259 & 10.5043 & 1.7334 \\
+0.375 & 9.9424 & 12.2011 & 11.3526 & 1.7837 \\
+0.250 & 10.2088 & 12.8779 & 12.2105 & 1.8390 \\
+0.125 & 11.3451 & 13.3594 & 13.1097 & 1.8819 \\
+0.000 & n/a & 14.0297 & 14.0297 & 1.9305 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Depth 24}} \\
+1.000 & 9.6124 & n/a & 9.6124 & 1.4556 \\
+0.875 & 11.0676 & 14.7122 & 11.5221 & 1.5349 \\
+0.750 & 11.9749 & 15.1965 & 12.7796 & 1.5925 \\
+0.625 & 12.6157 & 16.1629 & 13.9460 & 1.6492 \\
+0.500 & 13.4518 & 16.8763 & 15.1640 & 1.7005 \\
+0.375 & 14.1281 & 17.8226 & 16.4371 & 1.7521 \\
+0.250 & 14.8311 & 18.7489 & 17.7695 & 1.8040 \\
+0.125 & 15.2171 & 19.7125 & 19.1506 & 1.8581 \\
+0.000 & n/a & 20.5838 & 20.5838 & 1.9079 \\
+\bottomrule
+\end{tabular}
+\caption{E4e: the per-node reproduction against the best-first probability $q$ ($b=2$). $m_{\mathrm{BF}}$ and $m_{\mathrm{NB}}$ are the mean number of leaves read in the subtree of an examined node, over the nodes that used the best-first order and the other order; $m_{\mathrm{all}}$ is over all examined nodes; the last column is the exponent $N_d^{1/d}$. Cells sharing a $q$ are pooled (the seven cells with $q=\tfrac12$ pool 448 trees); the standard errors of $m_{\mathrm{all}}$ are at most 0.016 (depth 16) and 0.012 (depth 24). The per-tree leaf counts equal the canonical E4/E4d rows exactly. Post-review follow-up, not pre-registered; seeds are the E4/E4d seeds, base seed 4600000.}
+\label{tab:e4e}
+\end{table}

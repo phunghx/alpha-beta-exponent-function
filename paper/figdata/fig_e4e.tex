@@ -1,0 +1,20 @@
+\begin{tikzpicture}
+\begin{axis}[width=0.46\linewidth,height=5.4cm,tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize},grid=both,major grid style={black!12},minor grid style={black!5},
+ xlabel={{$q$ (best-first probability)}},ylabel={mean subtree leaves},legend pos=north west,title={Depth 16}]
+\addplot[c2,thin,dashed] coordinates {(0.125,11.3451) (0.25,10.2088) (0.375,9.9424) (0.5,9.38304) (0.625,8.87395) (0.75,8.38054) (0.875,7.52633) (1,6.49404)};
+\addlegendentry{best-first nodes}
+\addplot[c3,thin,dashed] coordinates {(0,14.0297) (0.125,13.3594) (0.25,12.8779) (0.375,12.2011) (0.5,11.6259) (0.625,10.9909) (0.75,10.2974) (0.875,10.1213)};
+\addlegendentry{other-order nodes}
+\addplot[c1,thick,mark=*,mark size=1.2pt] coordinates {(0,14.0297) (0.125,13.1097) (0.25,12.2105) (0.375,11.3526) (0.5,10.5043) (0.625,9.66604) (0.75,8.86174) (0.875,7.84849) (1,6.49404)};
+\addlegendentry{all nodes}
+\end{axis}
+\begin{axis}[width=0.46\linewidth,height=5.4cm,xshift=0.48\linewidth,tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize},grid=both,major grid style={black!12},minor grid style={black!5},
+ xlabel={{$q$ (best-first probability)}},ylabel={mean subtree leaves},legend pos=north west,title={Depth 24}]
+\addplot[c2,thin,dashed] coordinates {(0.125,15.2171) (0.25,14.8311) (0.375,14.1281) (0.5,13.4518) (0.625,12.6157) (0.75,11.9749) (0.875,11.0676) (1,9.61244)};
+\addlegendentry{best-first nodes}
+\addplot[c3,thin,dashed] coordinates {(0,20.5838) (0.125,19.7125) (0.25,18.7489) (0.375,17.8226) (0.5,16.8763) (0.625,16.1629) (0.75,15.1965) (0.875,14.7122)};
+\addlegendentry{other-order nodes}
+\addplot[c1,thick,mark=*,mark size=1.2pt] coordinates {(0,20.5838) (0.125,19.1506) (0.25,17.7695) (0.375,16.4371) (0.5,15.164) (0.625,13.946) (0.75,12.7796) (0.875,11.5221) (1,9.61244)};
+\addlegendentry{all nodes}
+\end{axis}
+\end{tikzpicture}
