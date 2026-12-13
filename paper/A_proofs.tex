@@ -257,6 +257,33 @@ preceding paragraph.
 
 \subsection{SCOUT and full alpha-beta}
 
+We also use Pearl's SCOUT variant: the first child is \emph{evaluated in
+full}---a full-window pruned alpha-beta search of the child's subtree, not
+a leaf-by-leaf minimax evaluation---and each further child is first
+subjected to a boolean \emph{TEST} (a zero-width window at the running
+value) and is evaluated in full only if the test passes.
+Here we compare SCOUT with full alpha-beta; every theorem of
+\Cref{sec:results} is proved for full alpha-beta directly.
+
+\begin{proposition}[SCOUT and full alpha-beta]\label{thm:scout}
+For every ordering model, the SCOUT/TEST search described above
+satisfies $a^{\mathrm{SCOUT}}_h\le2b\,a^{\mathrm{AB}}_{h-1}$, so its
+exponent is at most that of full alpha-beta under the same ordering
+($\overline{\rho}_b^{\,\mathrm{SCOUT}}\le\overline{\rho}_b^{\,\mathrm{AB}}$),
+and at least $\sqrt b$.
+Under random ordering the two exponents are equal.
+\end{proposition}
+
+\begin{remark}[Attribution and scope]\label{rem:scout}
+Baudet~\cite{baudet1978} showed that deep cut-offs are second order for
+random ordering.
+Here the comparison is one-sided for value-dependent orders: SCOUT can be
+no worse than alpha-beta in the exponent, but under a value-dependent
+order its first child is value-biased and we do not claim the reverse.
+Nothing in the main text depends on SCOUT: every theorem is proved for full
+alpha-beta, which is also the procedure run in the experiments.
+\end{remark}
+
 \begin{proof}[Proof of \Cref{thm:scout}]
 Fix the tree and the orders at every node.
 At a node $v$ of height $h$, SCOUT evaluates its first child in full, and
@@ -339,16 +366,16 @@ $\vee$-rooted parity).
 The CDF of the level value at height $2k$ is therefore $f_b^{\,k}$
 (the $k$-fold iterate).
 The function $f_b$ has a unique fixed point $q_b\in(0,1)$ and
-$\xi_b:=f_b'(q_b)$ satisfies $\xi_b\in(1,b^2)$~\cite[Lemma~2]{akn2005}.
+$\nu_b:=f_b'(q_b)$ satisfies $\nu_b\in(1,b^2)$~\cite[Lemma~2]{akn2005}.
 The tree of \Cref{def:model} is the tree model of
 Ali Khan, Devroye and Neininger~\cite{akn2005}, whose Theorem~1 states
-that, with $n=b^{2k}$ and $\alpha=\log\xi_b/\log(b^2)$,
+that, with $n=b^{2k}$ and $\alpha=\log\nu_b/\log(b^2)$,
 $n^{\alpha}\bigl(F_V(W_n)-q_b\bigr)$ converges in distribution to a
 non-degenerate limit as $k\to\infty$; for $\mathrm{U}[0,1]$ leaves the
 probability integral transform $F_V$ is the identity and $n^{\alpha}
-=\xi_b^{\,k}$, so
+=\nu_b^{\,k}$, so
 \[
-  \xi_b^{\,k}\bigl(W_{b^{2k}}-q_b\bigr)\ \xrightarrow{\;k\to\infty\;}
+  \nu_b^{\,k}\bigl(W_{b^{2k}}-q_b\bigr)\ \xrightarrow{\;k\to\infty\;}
   \ \mathcal{W}_b
   \qquad\text{in distribution.}
 \]
@@ -366,7 +393,7 @@ then satisfies $g_b(u)>u$ for $u<q_b$ (else
 $u=f_b(g_b(u))\le f_b(u)<u$) and $g_b(u)<u$ for $u>q_b$, so the
 iterates of $g_b$ starting below $q_b$ increase monotonically toward
 $q_b$ without overshooting it.
-Write $Y_k\defeq\xi_b^{\,k}(W_{b^{2k}}-q_b)$.
+Write $Y_k\defeq\nu_b^{\,k}(W_{b^{2k}}-q_b)$.
 As displayed above, $Y_k\xrightarrow{d}\mathcal{W}_b$; it remains to
 show that the second moments are uniformly bounded.
 Choose $s_b\in(0,q_b)$ close enough to $q_b$ that
@@ -396,22 +423,22 @@ with $c_b\defeq L_{j_0}-L^*>0$ and $C_b\ge1$ absorbing the first
 $j_0$ iterates.
 \emph{(ii) Rescaled distance.}
 Write $v_0=s_b$, $v_{j+1}=g_b(v_j)$,
-$\delta_j=q_b-v_j$, $e_j=\xi_b^{\,j}\delta_j$.
+$\delta_j=q_b-v_j$, $e_j=\nu_b^{\,j}\delta_j$.
 As $f_b'$ increases on $(0,z_b)$ and
 $q_b<z_b$~\cite[Lemma~2]{akn2005},
-$f_b'\le\xi_b$ on $[s_b,q_b]$.
+$f_b'\le\nu_b$ on $[s_b,q_b]$.
 The mean-value theorem applied to $g_b=f_b^{-1}$ gives
 $\delta_{j+1}=\delta_j/f_b'(\theta_j)$ for
 $\theta_j\in(v_{j+1},q_b)$, whence
-$e_{j+1}=\xi_b e_j/f_b'(\theta_j)$; with
+$e_{j+1}=\nu_b e_j/f_b'(\theta_j)$; with
 $\beta_b\defeq f_b'(s_b)>1$ this yields
 $\delta_j\le(q_b-s_b)\beta_b^{-j}$ and $e_{j+1}\ge e_j$.
 Let $M_f\ge0$ bound $f_b''$ from above on $[s_b,q_b]$; since
 $\ln(1/y)\le(1-y)/y$ for $y>0$ (the form $\ln y\le y-1$),
 \[
   \ln\frac{e_{j+1}}{e_j}
-  \;=\;\ln\frac{\xi_b}{f_b'(\theta_j)}
-  \;\le\;\frac{\xi_b-f_b'(\theta_j)}{f_b'(\theta_j)}
+  \;=\;\ln\frac{\nu_b}{f_b'(\theta_j)}
+  \;\le\;\frac{\nu_b-f_b'(\theta_j)}{f_b'(\theta_j)}
   \;=\;\frac{\int_{\theta_j}^{q_b}f_b''(t)\,dt}{f_b'(\theta_j)}
   \;\le\;\frac{M_f\,\delta_{j+1}}{\beta_b},
 \]
@@ -428,40 +455,40 @@ the last inequality holding for $s_b$ close enough to $q_b$, as
 $M_f(q_b-s_b)\to0$ with $f_b''$ continuous.
 Thus
 \begin{equation}\label{eq:rescaled}
-  q_b-g_b^{\,k}(s_b)\ \le\ 2(q_b-s_b)\,\xi_b^{-k}
+  q_b-g_b^{\,k}(s_b)\ \le\ 2(q_b-s_b)\,\nu_b^{-k}
   \qquad\text{for all }k\ge0 .
 \end{equation}
 Estimate (i) needs no restriction on $s_b\in(0,q_b)$:
 $f_b^{j}(s_b)\downarrow0$ and the recursion on $L_j$ crosses
 $L^*$ at some $j_0$, giving $c_b>0$.
 The only requirement on $s_b$ is $f_b'(s_b)>1$,
-which is possible since $f_b'(q_b)=\xi_b>1$ and $f_b'$ is continuous.
+which is possible since $f_b'(q_b)=\nu_b>1$ and $f_b'$ is continuous.
 We now bound the second moment.
 Since the CDF of $W_{b^{2k}}$ is $f_b^{\,k}$, the tail-sum formula
 gives
 \begin{equation}\label{eq:layercake}
   \E Y_k^2
-  \;=\;2\xi_b^{2k}\int_0^{1-q_b}y\,\bigl(1-f_b^{\,k}(q_b+y)\bigr)\,dy
-  \;+\;2\xi_b^{2k}\int_0^{q_b}y\,f_b^{\,k}(q_b-y)\,dy .
+  \;=\;2\nu_b^{2k}\int_0^{1-q_b}y\,\bigl(1-f_b^{\,k}(q_b+y)\bigr)\,dy
+  \;+\;2\nu_b^{2k}\int_0^{q_b}y\,f_b^{\,k}(q_b-y)\,dy .
 \end{equation}
 \emph{Right-hand side.}
-Put $z=\xi_b^{\,k}y$.
+Put $z=\nu_b^{\,k}y$.
 On $0\le z\le z_b-q_b$ the tangent bound
-$f_b(x)\ge q_b+\xi_b(x-q_b)$ for $x\in[0,z_b]$
-($f_b'-\xi_b$ is negative on $(0,q_b)$ and positive on
+$f_b(x)\ge q_b+\nu_b(x-q_b)$ for $x\in[0,z_b]$
+($f_b'-\nu_b$ is negative on $(0,q_b)$ and positive on
 $(q_b,z_b)$) iterates to
-$f_b^{\,k}(q_b+z\xi_b^{-k})\ge q_b+z$, so the part is bounded by
+$f_b^{\,k}(q_b+z\nu_b^{-k})\ge q_b+z$, so the part is bounded by
 $(1-q_b)(z_b-q_b)^2$.
 On $z>z_b-q_b$ the same bound iterates to
-$f_b^{\,j}(q_b+z\xi_b^{-k})\ge\min\bigl(z_b,\,q_b+z\xi_b^{j-k}\bigr)$
+$f_b^{\,j}(q_b+z\nu_b^{-k})\ge\min\bigl(z_b,\,q_b+z\nu_b^{j-k}\bigr)$
 for $j\le k$.
-If $z<(z_b-q_b)\xi_b^{\,k}$ the lower bound reaches $z_b$ at step
+If $z<(z_b-q_b)\nu_b^{\,k}$ the lower bound reaches $z_b$ at step
 $\lceil k-m_0(z)\rceil$ with
-$m_0(z)\defeq\ln\bigl(z/(z_b-q_b)\bigr)/\ln\xi_b\in(0,k)$, whence
-$1-f_b^{\,k}(q_b+z\xi_b^{-k})\le t_{\lfloor m_0(z)\rfloor}$;
-if $z\ge(z_b-q_b)\xi_b^{\,k}$ the starting point already exceeds
+$m_0(z)\defeq\ln\bigl(z/(z_b-q_b)\bigr)/\ln\nu_b\in(0,k)$, whence
+$1-f_b^{\,k}(q_b+z\nu_b^{-k})\le t_{\lfloor m_0(z)\rfloor}$;
+if $z\ge(z_b-q_b)\nu_b^{\,k}$ the starting point already exceeds
 $z_b$ and the same bound reads
-$1-f_b^{\,k}(q_b+z\xi_b^{-k})\le t_k$,
+$1-f_b^{\,k}(q_b+z\nu_b^{-k})\le t_k$,
 where $t_m\defeq1-f_b^{\,m}(z_b)$.
 The distance $t_m$ decays superexponentially:
 $f_b^{\,m}(z_b)\uparrow1$ (as $z_b>q_b$ and $f_b(x)>x$ on
@@ -470,8 +497,8 @@ $1-(1-w)^b\le b w$ gives $t_{m+1}\le b\,t_m^{\,b}$, so with
 $s_m\defeq b\,t_m^{b-1}$ we have $s_{m+1}\le s_m^{\,b}$ once
 $s_m<1$; hence $t_m\le C_b e^{-c_b b^{\,m}}$ (the finitely many
 earlier $m$ are absorbed into $C_b$).
-With $p\defeq\ln b/\ln\xi_b$ (so $\xi_b^{\,p}=b$) the two cases
-give $1-f_b^{\,k}(q_b+z\xi_b^{-k})\le C_b e^{-c_b''z^{\,p}}$
+With $p\defeq\ln b/\ln\nu_b$ (so $\nu_b^{\,p}=b$) the two cases
+give $1-f_b^{\,k}(q_b+z\nu_b^{-k})\le C_b e^{-c_b''z^{\,p}}$
 uniformly in $k$: in the first,
 $b^{\lfloor m_0(z)\rfloor}\ge b^{\,m_0(z)-1}
 =b^{-1}\bigl(z/(z_b-q_b)\bigr)^{p}$;
@@ -486,11 +513,11 @@ For $u\in(0,q_b)$ the iterates $f_b^{\,j}(u)$ decrease to $0$
 On $(0,s_b]$, \Cref{eq:smallarg} and monotonicity of $f_b^{\,k}$ give
 $\int_0^{s_b}(q_b-u)f_b^{\,k}(u)\,du
 \le q_b s_b\,C_b e^{-c_b b^k}$,
-summable in $k$ against the factor $\xi_b^{2k}$.
+summable in $k$ against the factor $\nu_b^{2k}$.
 On $(s_b,q_b]$, the part with $f_b^{\,k}(u)>s_b$ is supported on
 $(g_b^{\,k}(s_b),q_b]$ and, using $f_b^{\,k}(u)\le u$ there, is at
 most
-$q_b\,\xi_b^{2k}\bigl(q_b-g_b^{\,k}(s_b)\bigr)^2
+$q_b\,\nu_b^{2k}\bigl(q_b-g_b^{\,k}(s_b)\bigr)^2
 \le4q_b(q_b-s_b)^2$ by \Cref{eq:rescaled}.
 For $u\in(s_b,g_b^{\,k}(s_b)]$ let $j\in\{1,\dots,k\}$ be the unique
 index with $u\in(g_b^{\,j-1}(s_b),g_b^{\,j}(s_b)]$; then
@@ -498,18 +525,18 @@ $f_b^{\,j}(u)\le s_b$ and
 $f_b^{\,k}(u)\le f_b^{\,k-j}(s_b)\le C_b e^{-c_b b^{\,k-j}}$ by
 \Cref{eq:smallarg}, so the layers contribute
 \[
-  2C_b\xi_b^{2k}\sum_{j=1}^{k}e^{-c_b b^{\,k-j}}
+  2C_b\nu_b^{2k}\sum_{j=1}^{k}e^{-c_b b^{\,k-j}}
   \int_{g_b^{\,j-1}(s_b)}^{g_b^{\,j}(s_b)}(q_b-u)\,du
-  \ \le\ 4C_b\xi_b^2(q_b-s_b)^2
-  \sum_{s\ge0}\xi_b^{2s}e^{-c_b b^{\,s}}
+  \ \le\ 4C_b\nu_b^2(q_b-s_b)^2
+  \sum_{s\ge0}\nu_b^{2s}e^{-c_b b^{\,s}}
   \ <\ \infty ,
 \]
 using $\int_a^b(q_b-u)\,du\le(q_b-a)^2/2$ and
 \Cref{eq:rescaled}.
 Both integrals in \eqref{eq:layercake} are bounded uniformly in $k$,
 so $\sup_k\E Y_k^2<\infty$.
-Since $\Var(W_{b^{2k}})\le\E[(W_{b^{2k}}-q_b)^2]=\xi_b^{-2k}\E Y_k^2$,
-$S_{2k}\le C_b\,\xi_b^{-k}$.
+Since $\Var(W_{b^{2k}})\le\E[(W_{b^{2k}}-q_b)^2]=\nu_b^{-2k}\E Y_k^2$,
+$S_{2k}\le C_b\,\nu_b^{-k}$.
 
 \emph{Odd heights.}
 The value of a node of height $2k+1$ is the $\wedge$ (or $\vee$) of
@@ -523,17 +550,17 @@ inequality, with $X_i'\stackrel{ind}{=}X_i$,
   \;\le\;\frac12\sum_{i=1}^{b}\E\bigl[(X_i-X_i')^2\bigr]
   \;=\;b\,\Var(X).
 \]
-Hence $S_{2k+1}\le\sqrt b\,S_{2k}\le(\sqrt b/\xi_b^{1/2})\,C_b\,
-\xi_b^{-(2k+1)/2}$.
+Hence $S_{2k+1}\le\sqrt b\,S_{2k}\le(\sqrt b/\nu_b^{1/2})\,C_b\,
+\nu_b^{-(2k+1)/2}$.
 
-Taking $\lambda_b:=\xi_b^{-1/2}\in(0,1)$ and absorbing the parity
+Taking $\lambda_b:=\nu_b^{-1/2}\in(0,1)$ and absorbing the parity
 factor into the constant gives $S_h\le C_b'\,\lambda_b^{\,h}$ for
 every $h\ge0$.
 \end{proof}
 
 \begin{remark}[The decay rate]\label{rem:spread}
 The rate of \Cref{lem:spread} is explicit:
-$\lambda_b=\xi_b^{-1/2}$, the square root of the inverse slope of the
+$\lambda_b=\nu_b^{-1/2}$, the square root of the inverse slope of the
 two-ply operator $f_b(x)=(1-(1-x)^b)^b$ at its fixed point
 $q_b\in(0,1)$.
 Numerically $\lambda_2=0.8090$, $\lambda_3=0.7160$ and
@@ -551,7 +578,7 @@ search without the selection bias described after \Cref{lem:branch}.
 
 \begin{lemma}[Tails and moments of the level values]\label{lem:tails}
 Let $V_m$ be the value of a node of height $m$, and let
-$p_b\defeq\ln b/\ln\xi_b$ (so $\xi_b^{\,p_b}=b$).
+$p_b\defeq\ln b/\ln\nu_b$ (so $\nu_b^{\,p_b}=b$).
 There are constants $K_b,c_b>0$ and centres $q_{(m)}\in\{q_b,1-q_b\}$,
 fixed by the parity of the subtree, such that for all $m\ge0$ and
 $y\ge0$,
@@ -571,30 +598,30 @@ We use the notation of the proof of \Cref{lem:spread}, with the
 $\vee$-rooted parity at even heights (the other parity is the complement
 $x\mapsto1-x$, which maps $q_b$ to $1-q_b$ and leaves the deviations
 unchanged).
-Let $m=2k$ and $Y_k=\xi_b^{\,k}(W_{b^{2k}}-q_b)$; since
-$\xi_b^{-k}=\lambda_b^{\,2k}$, \Cref{eq:tails} at even heights is a bound
+Let $m=2k$ and $Y_k=\nu_b^{\,k}(W_{b^{2k}}-q_b)$; since
+$\nu_b^{-k}=\lambda_b^{\,2k}$, \Cref{eq:tails} at even heights is a bound
 on $\Prob(\lvert Y_k\rvert>y)$.
 
 \emph{Right tail.}
 The proof of \Cref{lem:spread} shows
-$\Prob(Y_k>z)=1-f_b^{\,k}(q_b+z\xi_b^{-k})\le C_be^{-c_b''z^{p_b}}$ for
+$\Prob(Y_k>z)=1-f_b^{\,k}(q_b+z\nu_b^{-k})\le C_be^{-c_b''z^{p_b}}$ for
 $z>z_b-q_b$, uniformly in $k$; for $z\le z_b-q_b$ the probability is at
 most $1$, which the constant absorbs.
 
 \emph{Left tail.}
-For $y>0$, $\Prob(Y_k<-y)=f_b^{\,k}(u)$ with $u=q_b-y\xi_b^{-k}$.
+For $y>0$, $\Prob(Y_k<-y)=f_b^{\,k}(u)$ with $u=q_b-y\nu_b^{-k}$.
 (i) If $u\le s_b$, then by monotonicity and \Cref{eq:smallarg},
-$f_b^{\,k}(u)\le C_be^{-c_bb^{k}}$, and $u\ge0$ forces $y\le q_b\xi_b^{\,k}$,
-so $b^k=(\xi_b^{\,k})^{p_b}\ge(y/q_b)^{p_b}$.
+$f_b^{\,k}(u)\le C_be^{-c_bb^{k}}$, and $u\ge0$ forces $y\le q_b\nu_b^{\,k}$,
+so $b^k=(\nu_b^{\,k})^{p_b}\ge(y/q_b)^{p_b}$.
 (ii) If $u>g_b^{\,k}(s_b)$, then
-$y<\xi_b^{\,k}(q_b-g_b^{\,k}(s_b))\le2(q_b-s_b)$ by \Cref{eq:rescaled},
+$y<\nu_b^{\,k}(q_b-g_b^{\,k}(s_b))\le2(q_b-s_b)$ by \Cref{eq:rescaled},
 so $y$ is bounded and the constant absorbs this case.
 (iii) Otherwise $u\in(g_b^{\,j-1}(s_b),g_b^{\,j}(s_b)]$ for a unique
 $j\in\{1,\dots,k\}$; then $f_b^{\,j}(u)\le s_b$ and
 $f_b^{\,k}(u)\le f_b^{\,k-j}(s_b)\le C_be^{-c_bb^{\,k-j}}$, while
-$y\xi_b^{-k}=q_b-u<q_b-g_b^{\,j-1}(s_b)\le2(q_b-s_b)\xi_b^{-(j-1)}$ by
+$y\nu_b^{-k}=q_b-u<q_b-g_b^{\,j-1}(s_b)\le2(q_b-s_b)\nu_b^{-(j-1)}$ by
 \Cref{eq:rescaled}, that is,
-$b^{\,k-j}=b^{-1}(\xi_b^{\,k-j+1})^{p_b}>b^{-1}\bigl(y/(2(q_b-s_b))\bigr)^{p_b}$.
+$b^{\,k-j}=b^{-1}(\nu_b^{\,k-j+1})^{p_b}>b^{-1}\bigl(y/(2(q_b-s_b))\bigr)^{p_b}$.
 In each case $\Prob(Y_k<-y)\le K_be^{-c_by^{p_b}}$.
 
 \emph{Odd heights.}
@@ -848,11 +875,11 @@ $\E N_d=a_d^\sigma$ since the root is searched in the full window.
 
 \emph{(a) Mechanism.}
 By \Cref{lem:spread}, $S_h\le C_b\lambda_b^{\,h}$ with
-$\lambda_b=\xi_b^{-1/2}\in(0,1)$, both depending only on $b$.
+$\lambda_b=\nu_b^{-1/2}\in(0,1)$, both depending only on $b$.
 
 \emph{(b) Crossover height.}
 First, the matching lower bound.
-Write $Y_k\defeq\xi_b^{\,k}(W_{b^{2k}}-q_b)$, where
+Write $Y_k\defeq\nu_b^{\,k}(W_{b^{2k}}-q_b)$, where
 $\mathcal{W}_b$ is the non-degenerate limit of Theorem~1 in
 Ali Khan, Devroye and
 Neininger~\cite{akn2005} (it has a continuous distribution function,
@@ -876,11 +903,11 @@ $\E Y_{k_n}\to\E\mathcal{W}_b$ along the same subsequence and
 $Y_{k_n}\xrightarrow{d}\mathcal{W}_b$; hence
 $\mathcal{W}_b-\E\mathcal{W}_b$ is a point mass at $0$, contradicting
 non-degeneracy. Thus $\liminf_k\Var(Y_k)>0$, i.e.\ for all large $k$,
-$\Var(W_{b^{2k}})=\xi_b^{-2k}\Var(Y_k)\ge c_b\,\xi_b^{-2k}$,
-which is $S_{2k}\ge c_b'\,\xi_b^{-k}$.
+$\Var(W_{b^{2k}})=\nu_b^{-2k}\Var(Y_k)\ge c_b\,\nu_b^{-2k}$,
+which is $S_{2k}\ge c_b'\,\nu_b^{-k}$.
 The Efron--Stein argument of \Cref{lem:spread} applied one ply higher
 gives $S_{2k+2}\le\sqrt b\,S_{2k+1}$, so
-$S_{2k+1}\ge S_{2k+2}/\sqrt b\ge c_b'\,\xi_b^{-(k+1)}$, and both
+$S_{2k+1}\ge S_{2k+2}/\sqrt b\ge c_b'\,\nu_b^{-(k+1)}$, and both
 parities satisfy $S_h\ge c_b''\lambda_b^{\,h}$ for $h$ large.
 With $h_\sigma\defeq\min\{h\ge1: S_h<\sigma\}$ (which exists since
 $S_h\to0$), for $h_\sigma$ large,
@@ -1162,41 +1189,6 @@ $\xi_2=1/\varphi$ is the positive root of $x^2+x-1=0$ and
 $R_2=\xi_2/(1-\xi_2)=\varphi$) and $\sqrt2$.
 The intermediate exponent $\rho_2(\theta)$ is a function of $q(\theta)$,
 measured in \Cref{sec:experiments}; we do not claim a closed form for it.
-\end{proof}
-
-\begin{proof}[Proof of \Cref{prop:largeb}]
-Let $\xi=\xi_b$ be the positive root of $x^b+x-1=0$, so $\xi^b+\xi=1$, and
-write the endpoint in terms of $R_b=\xi/(1-\xi)$, i.e.\
-$\xi=R_b/(1+R_b)$.
-Substituting into $\xi^b+\xi=1$ gives
-\[
-  \Bigl(\frac{R_b}{1+R_b}\Bigr)^{\!b}
-  +\frac{R_b}{1+R_b}=1
-  \quad\Longrightarrow\quad
-  \frac{R_b^{\,b}}{(1+R_b)^{b}}=\frac{1}{1+R_b}
-  \quad\Longrightarrow\quad
-  R_b^{\,b}=(1+R_b)^{b-1}.
-\]
-Taking $b$-th roots and then logarithms,
-\[
-  \ln R_b=\Bigl(1-\frac1b\Bigr)\ln(1+R_b)
-  \quad\Longrightarrow\quad
-  \ln\Bigl(1+\frac1{R_b}\Bigr)=\frac{\ln(1+R_b)}{b}.
-\]
-As $b\to\infty$ the root $\xi_b$ increases to $1$ (for $x\in(0,1)$ the map
-$b\mapsto x^b+x$ decreases, so the root of $x^b+x=1$ moves up), hence
-$R_b=\xi_b/(1-\xi_b)\to\infty$.
-The left side is then $\sim 1/R_b$ and
-$\ln(1+R_b)\sim\ln R_b$, so
-\[
-  R_b\,\ln R_b = b\,\bigl(1+o(1)\bigr).
-\]
-Writing $R_b=(b/\ln b)\,g_b$ and substituting,
-$b(1+o(1))=(b/\ln b)\,g_b\,(\ln b-\ln\ln b+\ln g_b)$, hence
-$g_b(1-o(1))\to1$ and $g_b\to1$, giving
-$R_b=(b/\ln b)(1+o(1))$.
-In particular the ratio of the two endpoints,
-$R_b/\sqrt b\sim\sqrt b/\ln b\to\infty$.
 \end{proof}
 
 \subsection{Safeguarded ordering}

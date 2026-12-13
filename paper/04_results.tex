@@ -1,10 +1,16 @@
 \section{Main Results}\label{sec:results}
 
+This section states what each ordering model does to the exponent, and
+its thesis is that ordering quality moves the exponent on the rank scale
+but not on the absolute scale: absolute-scale noise of any positive size
+gives the random-ordering exponent (\Cref{thm:crossover}), whereas a
+Mallows order close to best-first gives an exponent close to $\sqrt b$
+(\Cref{thm:mallows}).
+\Cref{cor:dichotomy-abs} sets the two side by side, and
+\Cref{thm:safeguard} carries the rank-scale analysis to ordering advice
+that may be corrupted.
 We first bound the exponent of \Cref{eq:exponent} for every model used in
 this paper and say where the limit is known to exist.
-The main result is then a finite-depth crossover for absolute-scale
-noise, followed by the Mallows bounds and the safeguarded ordering
-frontier.
 Proofs are in \Cref{app:proofs}; the technical lemmas they use are stated
 there and referenced.
 Throughout, $\overline{\rho}_b(\mathcal{M})$ and
@@ -38,25 +44,6 @@ submultiplicativity argument that ignores this fails
 For $\mathrm{mallows}(\theta)$ and $\mathrm{safe}(\varepsilon,p)$ we
 therefore state every bound for $\underline{\rho}_b$ and
 $\overline{\rho}_b$ separately; existence of the limit there is open.
-\end{remark}
-
-\begin{proposition}[SCOUT and full alpha-beta]\label{thm:scout}
-For every ordering model, the SCOUT/TEST search of \Cref{sec:prelim}
-satisfies $a^{\mathrm{SCOUT}}_h\le2b\,a^{\mathrm{AB}}_{h-1}$, so its
-exponent is at most that of full alpha-beta under the same ordering
-($\overline{\rho}_b^{\,\mathrm{SCOUT}}\le\overline{\rho}_b^{\,\mathrm{AB}}$),
-and at least $\sqrt b$.
-Under random ordering the two exponents are equal.
-\end{proposition}
-
-\begin{remark}[Attribution and scope]\label{rem:scout}
-Baudet~\cite{baudet1978} showed that deep cut-offs are second order for
-random ordering.
-Here the comparison is one-sided for value-dependent orders: SCOUT can be
-no worse than alpha-beta in the exponent, but under a value-dependent
-order its first child is value-biased and we do not claim the reverse.
-Nothing below depends on SCOUT: every theorem is proved for full
-alpha-beta, which is also the procedure run in the experiments.
 \end{remark}
 
 \begin{theorem}[Finite-depth crossover]\label{thm:crossover}
@@ -127,47 +114,6 @@ random-ordering costs at different depths; it was checked numerically for
 every integer $2\le b\le460$ (\Cref{app:proofs}).
 \end{remark}
 
-\begin{corollary}[Absolute versus rank-scale ordering quality]\label{cor:dichotomy-abs}
-Fix $2\le b\le460$.
-\begin{enumerate}[label=(\roman*)]
-  \item The map $\sigma\mapsto\rho_b(\mathrm{abs}(\sigma))$ equals $R_b$ on
-    $(0,\infty)$ (\Cref{thm:crossover}(c)) and $\sqrt b$ at $\sigma=0$
-    (perfect ordering), so it is discontinuous at the single point
-    $\sigma=0$, dropping from $R_b$ to $\sqrt b$.
-  \item The Mallows exponent satisfies
-    $\overline{\rho}_b(\theta)\to\sqrt b$ as $\theta\to\infty$
-    (\Cref{thm:mallows}(iii)): near-perfect ordering quality on the rank
-    scale gives a near-perfect exponent.
-\end{enumerate}
-Part (ii) holds for every $b$.
-\end{corollary}
-
-Near-perfect ordering thus means opposite things on the two scales.
-On the value scale, however small the noise, the exponent is the
-random-ordering value; on the rank scale it is close to $\sqrt b$.
-
-\begin{conjecture}[The rank-scale interior]\label{conj:dichotomy}
-For every $b$ and every $\theta\in[0,\infty)$ the Mallows exponent
-$\rho_b(\theta)$ exists, and $\theta\mapsto\rho_b(\theta)$ is continuous
-on $[0,\infty)$ with values in $[\sqrt b,R_b]$.
-\end{conjecture}
-
-\begin{remark}[Status, and the scale-relative probe]\label{rem:dichotomy}
-The absolute side is proved (\Cref{thm:crossover},
-\Cref{cor:dichotomy-abs}(i)), and so are the two ends of the rank side:
-$\rho_b(0)=R_b$ and the continuity at $\theta=\infty$
-(\Cref{thm:mallows}).
-What remains open is the interior of the Mallows family, which is the
-implementable scale-free model: its order can be sampled from the ranks
-of heuristic scores.
-The scale-relative model $\mathrm{scale}(\sigma)$ of \Cref{sec:prelim}
-is a \emph{probe}, not a candidate ordering rule: it needs the spread of
-the true values at every level.
-We use it only at finite depth (E1, E1x), to see whether noise that
-shrinks with the spread keeps the exponent near $\sqrt b$
-(\Cref{sec:experiments}).
-\end{remark}
-
 \begin{theorem}[Mallows bounds]\label{thm:mallows}
 Let $\eta_b(\theta)\defeq1-1/Z_b(\theta)$, where
 $Z_b(\theta)=\sum_\pi e^{-\theta d(\pi,\pi_0)}$ is the Mallows normaliser
@@ -207,6 +153,25 @@ monotonicity of \Cref{conj:mono}, which the E2 curve supports at depth
 $14$ (\Cref{sec:experiments}).
 \end{remark}
 
+\begin{conjecture}[Strict monotonicity]\label{conj:mono}
+The Mallows exponent $\rho_b(\theta)$ is strictly decreasing in $\theta$ on
+$(0,\infty)$, interpolating between $R_b$ and $\sqrt{b}$; for $b=2$,
+$\rho_2(q)$ is strictly decreasing in $q$ on $[0,1]$.
+In particular $\rho_b(\theta)\le R_b$ for every $\theta\ge0$.
+\end{conjecture}
+
+\begin{remark}[Status]\label{rem:mono}
+The bounds and both ends are proved (\Cref{thm:mallows}); what
+blocks a proof of the interior is that the per-node cost is not monotone
+in the order's quality in any simple sense: moving a higher-valued child
+earlier tightens the window of the child it overtakes and loosens its
+own, and the net effect depends on how a subtree's deep cut-off savings
+vary with its value (\Cref{app:proofs}).
+The conjecture is supported by the decreasing measured E2 curve and by
+the E4/E4d frontier, which is monotone in $q$ at every $p$
+(\Cref{sec:experiments}).
+\end{remark}
+
 \begin{corollary}[The $b=2$ case]\label{cor:b2}
 For $b=2$ the Mallows model has a closed two-permutation structure: the order
 is the perfect (best-first) order with probability
@@ -226,13 +191,50 @@ identification ($R_2=\varphi$) and the two-permutation reduction, not a novel
 closed form for the intermediate value.
 \end{remark}
 
-\begin{proposition}[Large-$b$ asymptotics]\label{prop:largeb}
-As $b\to\infty$, the random-ordering endpoint satisfies
-$R_b=(b/\log b)(1+o(1))$, while the perfect-ordering endpoint is $\sqrt{b}$.
-In particular the ratio of the two endpoints, $R_b/\sqrt{b}\sim\sqrt{b}/\log b$,
-diverges: the room that move ordering has to change the exponent grows with
-the branching factor.
-\end{proposition}
+The two theorems combine into the dichotomy that answers the question of
+\Cref{sec:intro} on the absolute scale and frames what remains open on
+the rank scale.
+
+\begin{corollary}[Absolute versus rank-scale ordering quality]\label{cor:dichotomy-abs}
+Fix $2\le b\le460$.
+\begin{enumerate}[label=(\roman*)]
+  \item The map $\sigma\mapsto\rho_b(\mathrm{abs}(\sigma))$ equals $R_b$ on
+    $(0,\infty)$ (\Cref{thm:crossover}(c)) and $\sqrt b$ at $\sigma=0$
+    (perfect ordering), so it is discontinuous at the single point
+    $\sigma=0$, dropping from $R_b$ to $\sqrt b$.
+  \item The Mallows exponent satisfies
+    $\overline{\rho}_b(\theta)\to\sqrt b$ as $\theta\to\infty$
+    (\Cref{thm:mallows}(iii)): near-perfect ordering quality on the rank
+    scale gives a near-perfect exponent.
+\end{enumerate}
+Part (ii) holds for every $b$.
+\end{corollary}
+
+Near-perfect ordering thus means opposite things on the two scales.
+On the absolute scale, however small the noise, the exponent is the
+random-ordering value; on the rank scale it is close to $\sqrt b$.
+
+\begin{conjecture}[The rank-scale interior]\label{conj:dichotomy}
+For every $b$ and every $\theta\in[0,\infty)$ the Mallows exponent
+$\rho_b(\theta)$ exists, and $\theta\mapsto\rho_b(\theta)$ is continuous
+on $[0,\infty)$ with values in $[\sqrt b,R_b]$.
+\end{conjecture}
+
+\begin{remark}[Status, and the scale-relative probe]\label{rem:dichotomy}
+The absolute side is proved (\Cref{thm:crossover},
+\Cref{cor:dichotomy-abs}(i)), and so are the two ends of the rank side:
+$\rho_b(0)=R_b$ and the continuity at $\theta=\infty$
+(\Cref{thm:mallows}).
+What remains open is the interior of the Mallows family, which is the
+implementable scale-free model: its order can be sampled from the ranks
+of heuristic scores.
+The scale-relative model $\mathrm{scale}(\sigma)$ of \Cref{sec:prelim}
+is a \emph{probe}, not a candidate ordering rule: it needs the spread of
+the true values at every level.
+We use it only at finite depth (E1, E1x), to see whether noise that
+shrinks with the spread keeps the exponent near $\sqrt b$
+(\Cref{sec:experiments}).
+\end{remark}
 
 \begin{theorem}[Safeguarded ordering]\label{thm:safeguard}
 Let $R(\varepsilon,p)$ be the exponent of the safeguarded model
@@ -280,21 +282,9 @@ frontier of this kind for a pruning search (\Cref{sec:related}), has
 exactly this shape (\Cref{sec:experiments}).
 \end{remark}
 
-\begin{conjecture}[Strict monotonicity]\label{conj:mono}
-The Mallows exponent $\rho_b(\theta)$ is strictly decreasing in $\theta$ on
-$(0,\infty)$, interpolating between $R_b$ and $\sqrt{b}$; for $b=2$,
-$\rho_2(q)$ is strictly decreasing in $q$ on $[0,1]$.
-In particular $\rho_b(\theta)\le R_b$ for every $\theta\ge0$.
-\end{conjecture}
-
-\begin{remark}[Status]\label{rem:mono}
-The bounds and both ends are proved (\Cref{thm:mallows}); what
-blocks a proof of the interior is that the per-node cost is not monotone
-in the order's quality in any simple sense: moving a higher-valued child
-earlier tightens the window of the child it overtakes and loosens its
-own, and the net effect depends on how a subtree's deep cut-off savings
-vary with its value (\Cref{app:proofs}).
-The conjecture is supported by the decreasing measured E2 curve and by
-the rerun E4/E4d frontier, which is monotone in $q$ at every $p$
-(\Cref{sec:experiments}).
-\end{remark}
+The three theorems make predictions that can be measured at finite depth:
+the spread decay behind \Cref{thm:crossover} and the drift of
+absolute-scale exponents toward $R_b$, the descent of the Mallows exponent
+from $R_b$ toward $\sqrt b$, and the one-parameter shape of the safeguarded
+frontier at $b=2$.
+\Cref{sec:experiments} tests each of them.

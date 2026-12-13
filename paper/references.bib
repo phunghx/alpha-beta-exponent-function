@@ -12,9 +12,13 @@
 %     this paper: Mallows 1957, Biometrika 44(1-2):114-130 (key mallows1957).
 %     REFERENCES.md itself is unchanged (protected input).
 %   - angelopoulos2024 first author corrected to Spyros (per arXiv:2401.01149).
+%   2026-12-13 rewrite (scite metadata): angelopoulos2024 now cites the published
+%   Operations Research version and boige2025 the NeurIPS record; author first
+%   names corrected for knuth1975, marsland1982, baudet1978, plaat1996,
+%   newborn1977, boige2025 and reinefeld1987; uncited nguyen2024 removed.
 
 @article{knuth1975,
-  author  = {Knuth, Donald E. and Moore, Robert W.},
+  author  = {Knuth, Donald E. and Moore, Ronald W.},
   title   = {An analysis of alpha-beta pruning},
   journal = {Artificial Intelligence},
   year    = {1975},
@@ -47,7 +51,7 @@
 }
 
 @article{marsland1982,
-  author  = {Marsland, Thomas A. and Campbell, Alban},
+  author  = {Marsland, T. A. and Campbell, Murray S.},
   title   = {Parallel search of strongly ordered game trees},
   journal = {ACM Computing Surveys},
   year    = {1982},
@@ -58,7 +62,7 @@
 }
 
 @article{baudet1978,
-  author  = {Baudet, Michel},
+  author  = {Baudet, G{\'e}rard M.},
   title   = {On the branching factor of the alpha-beta pruning algorithm},
   journal = {Artificial Intelligence},
   year    = {1978},
@@ -69,7 +73,7 @@
 }
 
 @article{plaat1996,
-  author  = {Plaat, David and Schaeffer, Jonathan and Pijls, Francis and de~Bruin, A.},
+  author  = {Plaat, Aske and Schaeffer, Jonathan and Pijls, Wim and de~Bruin, A.},
   title   = {Best-first fixed-depth minimax algorithms},
   journal = {Artificial Intelligence},
   year    = {1996},
@@ -90,7 +94,7 @@
 }
 
 @article{newborn1977,
-  author  = {Newborn, Michael},
+  author  = {Newborn, Monty},
   title   = {The efficiency of the alpha-beta search on trees with branch-dependent terminal node scores},
   journal = {Artificial Intelligence},
   year    = {1977},
@@ -101,11 +105,12 @@
 }
 
 @inproceedings{boige2025,
-  author    = {Boige, Nicolas and Boumaza, Anis and Scherrer, Bruno},
-  title     = {AlphaBeta is not as good as you think},
+  author    = {Boige, Rapha{\"e}l and Boumaza, Amine M. and Scherrer, Bruno},
+  title     = {{AlphaBeta} is not as good as you think: a simple class of synthetic games for a better analysis of deterministic game-solving algorithms},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  pages     = {179653--179678},
   year      = {2025},
-  doi       = {10.48550/arXiv.2506.21996},
+  doi       = {10.52202/085713-5403},
 }
 
 @unpublished{angel2026,
@@ -124,18 +129,21 @@
   doi    = {10.48550/arXiv.2605.27490},
 }
 
-@unpublished{angelopoulos2024,
-  author = {Angelopoulos, Spyros and Lidbetter, T. and Panagiotou, K.},
-  title  = {Search games with predictions},
-  year   = {2024},
-  note   = {arXiv preprint},
-  doi    = {10.48550/arXiv.2401.01149},
+@article{angelopoulos2024,
+  author  = {Angelopoulos, Spyros P. and Lidbetter, Thomas and Panagiotou, K.},
+  title   = {Search games with predictions},
+  journal = {Operations Research},
+  volume  = {74},
+  number  = {5},
+  pages   = {2382--2401},
+  year    = {2026},
+  doi     = {10.1287/opre.2024.1498},
 }
 
 % Legacy, pre-DOI era -- not in the scite index; no DOI exists for IJCAI of
 % that era. Positioned FIRST in the related work per the integrity note.
 @inproceedings{reinefeld1987,
-  author    = {Reinefeld, David and Marsland, Thomas A.},
+  author    = {Reinefeld, Alexander and Marsland, T. A.},
   title     = {A quantitative analysis of minimal window search},
   booktitle = {Proceedings of the Tenth International Joint Conference on Artificial Intelligence (IJCAI-87)},
   year      = {1987},
@@ -195,15 +203,6 @@
   doi     = {10.1111/coin.12570},
 }
 
-@inproceedings{nguyen2024,
-  author    = {Nguyen, Khoi P. N. and Ramanujan, Raghuram},
-  title     = {Lookahead pathology in Monte-Carlo tree search},
-  booktitle = {Proceedings of the Thirty-Fourth International Conference on Automated Planning and Scheduling (ICAPS-24)},
-  year      = {2024},
-  volume    = {34},
-  pages     = {414--422},
-  doi       = {10.1609/icaps.v34i1.31501},
-}
 
 @article{addarioberry2021,
   author  = {Addario-Berry, Louigi and Corsini, Beno{\^i}t},

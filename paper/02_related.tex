@@ -1,10 +1,11 @@
 \section{Related Work}\label{sec:related}
 
-The theory of alpha-beta on random game trees is settled, and imperfect
-ordering has exactly one analytic treatment to date---Reinefeld and
-Marsland's minimal-window model~\cite{reinefeld1987}---alongside one named
-open problem, from 1982.
-We place each in turn.
+The theory of alpha-beta on random game trees is settled, whereas
+imperfect ordering has, to our knowledge, a single analytic
+treatment---Reinefeld and Marsland's minimal-window
+model~\cite{reinefeld1987}---and one named open problem, from 1982.
+We place each in turn, and then the algorithms-with-predictions line that
+the safeguarded frontier joins.
 
 Pearl's programme of probabilistic analysis of game-searching
 strategies~\cite{pearl1980,pearl1982} derives the random-ordering exponent
@@ -40,13 +41,14 @@ generative ordering model; no asymptotic exponent is extracted; and neither
 endpoint is recovered as a limit of their parameters.
 Our Mallows family provides the missing generative model: a strongly ordered
 tree in the sense of that work sits near the perfect end of our curve, whose
-exponent tends to $\sqrt{b}$ (\Cref{thm:mallows}), so their regime is
-subsumed qualitatively by a point on the curve.
+exponent tends to $\sqrt{b}$ (\Cref{thm:mallows}), so their regime can be
+read, qualitatively, as a region of the curve rather than a case outside
+the theory.
 Marsland and Campbell~\cite{marsland1982} define ``strongly ordered'' trees
 by two fixed constants---the best move is first 70\% of the time, and in the
-first quarter 90\% of the time---and state the open problem in as many words:
-the performance of alpha-beta on random trees has a solid theoretical basis,
-but for strongly ordered trees only empirical data exist.
+first quarter 90\% of the time---and observe that the performance of
+alpha-beta on random trees has a solid theoretical basis, whereas for
+strongly ordered trees only empirical data exist.
 For $b=2$, where the Mallows model reduces to a two-permutation mixture
 (\Cref{cor:b2}), a single such constant pins down a unique point on the
 curve.
@@ -73,3 +75,5 @@ stage concern the value, not the cost, of the search: the finite-depth
 behaviour of alpha-beta on random trees~\cite{boige2025}, noisy min-max
 games on trees~\cite{angel2026}, and the parity oscillation of minimax on
 random trees~\cite{levene2023}; all leave the exponent untouched.
+None of these works derives the exponent from a generative model of the
+order, and \Cref{sec:prelim} sets up such a model.

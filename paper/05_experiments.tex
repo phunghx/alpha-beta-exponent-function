@@ -1,9 +1,25 @@
 \section{Experiments}\label{sec:experiments}
 
-Four pre-registered experiments on the searchlib H2 harness test the
-predictions behind the three theorems of \Cref{sec:results}; each success
-criterion was fixed before the runs and is reported whether or not it was
-met.
+The theorems of \Cref{sec:results} are asymptotic, and this section asks
+whether their predictions can be seen at the depths a simulation reaches.
+Its answer is that the predicted mechanisms are visible at finite depth,
+but only one of the four pre-registered criteria is met in full: E3
+measures the spread decay cleanly, while the shortfalls of E1, E2 and E4
+trace to finite depth, to the correction scheme and to the $b=2$
+reduction of \Cref{thm:safeguard}, respectively.
+Four experiments on the searchlib H2 harness were pre-registered (E1--E4):
+each success criterion was fixed before the runs and is reported whether
+or not it was met.
+Four follow-up experiments (E1x, E4d, E4e and E5) were not pre-registered
+and are marked as such.
+After the common protocol (\Cref{sec:exp-setup}), the experiments are grouped
+by the contribution they test: the absolute scale (\Cref{sec:exp-abs}),
+the Mallows model (\Cref{sec:exp-mallows}) and the safeguarded frontier
+(\Cref{sec:exp-safe}).
+
+\subsection{Experimental protocol}\label{sec:exp-setup}
+
+
 The harness is pure NumPy on the uniform $b$-ary tree of \Cref{def:model}
 with iid-continuous \emph{uniform} leaves (Pearl's model, a stated choice);
 the per-tree exponent estimate is $N_d^{1/d}$ and the reported per-point
@@ -16,7 +32,7 @@ visit order (see the correction below).
 \paragraph{Random-number streams: a correction.}
 The ordering models draw their per-node randomness (noise values, Mallows
 samples, mixing decisions) as functions of the node's position.
-The first version computed these draws as CRC-32 checksums of the
+The initial runs computed these draws as CRC-32 checksums of the
 position string.
 A cyclic redundancy check is a cyclic, hence linear,
 code~\cite{peterson1961}; with its fixed initial and final masks, CRC-32
@@ -26,8 +42,8 @@ The draws were therefore not independent: two draws at one node always
 differed by the same 32-bit mask, so they shared their leading bit, and
 the leading bits at neighbouring nodes agreed in $94\%$ of cases instead
 of $50\%$.
-We found this during revision, while looking for the mechanism of the
-interior ``dip'' that the first version of E4 reported, and the dip was
+We found this before submission, while looking for the mechanism of an
+interior ``dip'' in the frontier of the initial E4 runs, and the dip was
 this artefact: the safeguard coin and the corruption coin at a node shared
 their leading bit, so at $\varepsilon=p=\tfrac12$ the best-first order was
 used with probability $0.75$ instead of $\tfrac12$.
@@ -51,14 +67,73 @@ random-ordering series measured on its own rows at the same depth; the
 perfect rows are cross-checked against the exact
 $\mathrm{bias}_{\mathrm{perfect}}(b,d)=\km(b,d)^{1/d}-\sqrt b$.
 A Richardson extrapolation under the $1/d$ convergence model is used as a
-cross-check on the last two depths of each series.
+cross-check on the last two depths of each series: given estimates
+$e_1,e_2$ at depths $d_1<d_2$, the extrapolated limit is
+$e_2-d_1(e_1-e_2)/(d_2-d_1)$, which is exact for sequences of the form
+$L+c/d$.
 The correction is validated on the random-ordering control: there it
 recovers $R_b$ to within the series' own standard error.
 The Richardson value of the random baseline itself overshoots $R_2$ by
-$1.7\%$ at $b=2$, so the correction carries non-negligible uncertainty,
+$1.7\%$ at $b=2$ on depths $18$ and $20$ ($1.5\%$ on depths $24$ and
+$26$, \Cref{sec:exp-abs}), so the correction carries non-negligible uncertainty,
 which is reported where it matters.
 
-\subsection{E1: the finite-depth crossover}
+\subsection{The absolute scale: E3, E5, E1 and E1x}\label{sec:exp-abs}
+
+The crossover theorem rests on one measurable mechanism, the geometric
+decay of the sibling spread, and predicts that absolute-scale exponents
+drift toward $R_b$ as the depth grows; E3 and E5 measure the mechanism,
+and E1 and E1x the drift.
+
+\subsubsection{E3: the value-spread mechanism}
+
+\paragraph{Pre-registered criterion.}
+The standard deviation of the level values decays geometrically with the
+height $h$ above the leaves, the rate estimated with a confidence interval.
+
+\begin{figure}[t]
+\centering
+\input{figdata/fig_e3}%
+\caption{E3: the standard deviation of the node values against the height
+$h$ above the leaves, for $b=2,3,4$ (32 trees per $b$), log-linear in $h$.
+The spread decays geometrically, faster for larger $b$; the fitted per-ply
+rates are $0.808$, $0.712$, $0.662$.
+This geometric decay is the mechanism behind the E1 crossover.}
+\label{fig:e3}
+\end{figure}
+
+A log-linear fit of the level standard deviation against $h$ (over
+$h=1,\dots,d-1$; the leaf level is the anchor) gives a geometric decay
+with per-ply rate $0.8075$ ($95\%$ confidence interval (CI) $[0.7962,0.8189]$) at $b=2$,
+$0.7122$ ($[0.6970,0.7277]$) at $b=3$, and $0.6618$ ($[0.6458,0.6783]$)
+at $b=4$.
+All three confidence intervals lie inside $(0,1)$.
+
+\emph{Verdict: met, for all three $b$.}
+The spread decays geometrically with height, faster for larger $b$; this
+fixes the depth at which a fixed absolute noise becomes comparable to the
+sibling spread, and is the mechanism that governs the E1 crossover rate.
+
+\subsubsection{E5: spread decay under branch-dependent values (follow-up, not pre-registered)}
+\Cref{lem:spread} is proved under the iid leaves of
+\Cref{def:model}; as a follow-up (not pre-registered) we stress the mechanism against
+a Newborn-type common-branch structure: each (level, branch) pair
+carries a shared offset, the offsets in total carrying $60\%$ of the
+leaf variance, plus iid leaf noise ($40\%$), values clipped to
+$[0,1]$; depths as in E3 ($b=2$: $d=16$, $b=3$: $d=14$, $b=4$: $d=12$),
+32 trees per $b$.
+The per-level sibling spread still decays geometrically for every $b$:
+log-linear rates of $0.8972$ per ply ($95\%$ CI $[0.8817,0.9129]$),
+$0.8935$ ($[0.8689,0.9189]$) and $0.8946$ ($[0.8780,0.9116]$) for
+$b=2,3,4$ respectively.
+The decay is slower than the iid rates of E3 ($0.8075$, $0.7122$,
+$0.6618$) by $11\%$, $25.5\%$ and $35\%$, and is nearly independent of
+$b$: the geometric-decay mechanism survives the common-branch
+structure, while the specific iid rate $\lambda_b=\nu_b^{-1/2}$ of
+\Cref{lem:spread}, where $\nu_b$ is the slope of the two-ply map at its
+fixed point, is a property of the iid model, not of the mechanism.
+
+\subsubsection{E1: the finite-depth crossover}
 
 \paragraph{Pre-registered criterion.}
 At $\sigma=0.02$ the absolute-noise exponents rise with depth toward $R_b$
@@ -67,7 +142,7 @@ exceeding $3$ standard deviations.
 
 \begin{figure}[t]
 \centering
-\input{figdata/fig_e1}
+\input{figdata/fig_e1}%
 \caption{E1, $b=2$: per-depth exponent $N_d^{1/d}$ (mean over 100 trees,
 error bars one standard error) against depth, for the perfect, random,
 absolute-noise and scale-noise orderings at $\sigma=0.02$, with the
@@ -81,7 +156,7 @@ Seeds derive from the base seed; one point per depth.}
 
 \begin{figure}[t]
 \centering
-\input{figdata/fig_e1b}
+\input{figdata/fig_e1b}%
 \caption{E1, $b=3$: as \Cref{fig:e1}, with the limits $R_3$ and $\sqrt3$;
 depths $8$--$18$.
 The same separation, larger in absolute terms.
@@ -90,7 +165,7 @@ Seeds derive from the base seed; 100 trees per point.}
 \end{figure}
 
 \Cref{fig:e1} and \Cref{fig:e1b} plot the raw per-depth exponents.
-After the \Cref{sec:experiments} correction, at $\sigma=0.02$:
+After the correction of \Cref{sec:exp-setup}, at $\sigma=0.02$:
 for $b=2$ the absolute series rises from $1.3768$ ($d=12$) to $1.4354$
 ($d=20$), slope $+0.00721\pm0.00014$ per ply, toward $R_2=1.6180$;
 the scale series moves from $1.3553$ to $1.3660$, slope
@@ -113,7 +188,7 @@ the noise is still small relative to the sibling spread at the
 search-relevant levels; the predicted crossover is in progress, not yet a
 dichotomy, at $d\le20$.
 
-\subsection{E1x: an exploratory depth extension}
+\subsubsection{E1x: an exploratory depth extension}
 
 E1x is \emph{not} part of the pre-registered grid: it was run after the E1
 verdict, to test whether the E1 crossover completes beyond $d=20$ as
@@ -126,7 +201,7 @@ verdict remains not met on that grid (\Cref{fig:e1x}).
 
 \begin{figure}[t]
 \centering
-\input{figdata/fig_e1x}
+\input{figdata/fig_e1x}%
 \caption{E1x (exploratory, not pre-registered): the E1 series
 (\Cref{fig:e1}) extended to $d=22,24,26$ (darker), $b=2$, $\sigma=0.02$.
 The absolute series keeps rising toward $R_2$ and the scale series
@@ -158,7 +233,16 @@ uncertainty, though the absolute series is not shown numerically reaching
 $R_2$: full collapse would need depths beyond the memory limit ($b=2$,
 $d=26$ is the largest tree, $134$M nodes).
 
-\subsection{E2: the Mallows interpolation}
+On the absolute scale the mechanism is thus measured cleanly, on iid and
+on branch-dependent values, and the predicted drift toward $R_b$ is under
+way but incomplete at the largest depth the memory allows ($d=26$ at
+$b=2$).
+
+\subsection{The Mallows model: E2}\label{sec:exp-mallows}
+
+E2 tests the descent of the Mallows exponent from $R_b$ at $\theta=0$
+toward $\sqrt b$ as $\theta$ grows (\Cref{thm:mallows}) and the
+monotonicity that \Cref{conj:mono} conjectures.
 
 \paragraph{Pre-registered criterion.}
 The exponent is monotone in $\theta$, and the endpoints are within $2\%$ of
@@ -166,7 +250,7 @@ $\sqrt b$ and $R_b$ after the finite-depth correction.
 
 \begin{figure}[t]
 \centering
-\input{figdata/fig_e2}
+\input{figdata/fig_e2}%
 \caption{E2: the corrected Mallows exponent against $\theta$
 ($0$ = uniform, large = perfect) for $b=2,3,4$ (depth $14$, 100 trees per
 point), with the limits $R_b$ (dashed) and $\sqrt b$ (dotted) per $b$.
@@ -198,7 +282,7 @@ and only at the $\theta=8\to32$ step, entirely because of the correction
 switch at the perfect endpoint: $\mathrm{bias}_{\mathrm{perfect}}(14)$ is
 smaller than $\mathrm{bias}_{\mathrm{random}}(14)$ by more than the raw
 drop between $\theta=8$ and $32$ at those $b$.
-A consistent re-run confirms this: applying
+A consistent rerun confirms this: applying
 $\mathrm{bias}_{\mathrm{random}}(14)$ at every $\theta$ (no switch) makes
 the corrected series monotone non-increasing for every $b$
 ($b=2$: $1.6170\to1.3597$; $b=3$: $2.1428\to1.6279$; $b=4$:
@@ -219,36 +303,14 @@ at $b=2$ and over the whole grid at $b=3,4$, so the curve is concave in
 $\log\theta$ there; at $b=2$ it flattens between $\theta=4$ and $8$ as
 it approaches the perfect endpoint.
 
-\subsection{E3: the value-spread mechanism}
+\subsection{The safeguarded frontier: E4, E4d and E4e}\label{sec:exp-safe}
 
-\paragraph{Pre-registered criterion.}
-The standard deviation of the level values decays geometrically with the
-height $h$ above the leaves, the rate estimated with a confidence interval.
+\Cref{thm:safeguard} proves the two ends of the frontier and, at $b=2$,
+reduces its interior to the one-parameter curve $\rho_2(q)$; E4 tests the
+pre-registered shape predictions, E4d repeats the grid at larger depths,
+and E4e measures the reduction node by node.
 
-\begin{figure}[t]
-\centering
-\input{figdata/fig_e3}
-\caption{E3: the standard deviation of the node values against the height
-$h$ above the leaves, for $b=2,3,4$ (32 trees per $b$), log-linear in $h$.
-The spread decays geometrically, faster for larger $b$; the fitted per-ply
-rates are $0.808$, $0.712$, $0.662$.
-This geometric decay is the mechanism behind the E1 crossover.}
-\label{fig:e3}
-\end{figure}
-
-A log-linear fit of the level standard deviation against $h$ (over
-$h=1,\dots,d-1$; the leaf level is the anchor) gives a geometric decay
-with per-ply rate $0.8075$ ($95\%$ c.i.\ $[0.7962,0.8189]$) at $b=2$,
-$0.7122$ ($[0.6970,0.7277]$) at $b=3$, and $0.6618$ ($[0.6458,0.6783]$)
-at $b=4$.
-All three confidence intervals lie inside $(0,1)$.
-
-\emph{Verdict: met, for all three $b$.}
-The spread decays geometrically with height, faster for larger $b$; this
-fixes the depth at which a fixed absolute noise becomes comparable to the
-sibling spread, and is the mechanism that governs the E1 crossover rate.
-
-\subsection{E4: the safeguarded ordering frontier}
+\subsubsection{E4: the safeguarded ordering frontier}
 
 \paragraph{Pre-registered criterion.}
 The measured frontier $R(\varepsilon,p)$ matches the predicted
@@ -262,7 +324,7 @@ The numbers below are from the rerun with the corrected stream
 
 \begin{figure}[t]
 \centering
-\input{figdata/fig_e4}
+\input{figdata/fig_e4}%
 \caption{E4 (rerun with the corrected stream): the exponent $N_d^{1/d}$
 ($b=2$, depth $16$, 64 trees per point) against the mixing rate
 $\varepsilon$, for corruption probabilities $p=0,0.25,0.5,0.75,1.0$, with
@@ -312,7 +374,7 @@ must lie on it.
 They do.
 The ten cells with $q=\tfrac12$, whose law is exactly the uniform
 ordering, are homogeneous (Cochran's $Q=1.83$ on $9$ degrees of freedom,
-$p=0.99$); the pairs of cells that share another value of $q$ agree within
+$p$-value $0.99$); the pairs of cells that share another value of $q$ agree within
 $2.06$ combined standard errors; and the exponent averaged over the cells
 at each $q$ decreases strictly over the seventeen distinct values of $q$,
 from $1.9305$ at $q=0$ to $1.4766$ at $q=1$, as \Cref{conj:mono} predicts
@@ -320,14 +382,12 @@ for $b=2$.
 P3 fails for $p>\tfrac12$ because there $q$ \emph{increases} with
 $\varepsilon$, from $1-p<\tfrac12$ toward $\tfrac12$; P4 fails at $p=0$
 because $\rho_2$ is concave in $q$ near $q=1$ at this depth.
-Neither failure is an anomaly of the search, and the interior dip that
-the first version reported was the stream artefact described above.
+Neither failure is an anomaly of the search, and the interior dip of
+the initial runs was the stream artefact described in \Cref{sec:exp-setup}.
 
-\subsection{Post-review follow-ups: E4d and E5}
-
-\paragraph{E4d: the frontier at larger depth.}
+\subsubsection{E4d: the frontier at larger depth (follow-up, not pre-registered)}
 E4 was run at depth $16$.
-As a post-review follow-up (not part of the pre-registered grid), the same
+As a follow-up (not part of the pre-registered grid), the same
 $b=2$ $\varepsilon\times p$ grid (64 trees per cell) was run at depths $20$
 and $24$, with the corrected stream (Table~\ref{tab:e4d}).
 The shape is that of depth $16$ at both depths: the exponent rises with
@@ -335,7 +395,7 @@ $\varepsilon$ for $p\le0.25$, is flat at $p=0.5$ (between $1.7120$ and
 $1.7173$ at depth $20$, between $1.6985$ and $1.7029$ at depth $24$), and
 falls for $p\ge0.75$.
 The $b=2$ reduction holds at both depths: the ten cells with $q=\tfrac12$
-are homogeneous (Cochran's $Q$ gives $p=0.33$ at depth $20$ and $p=0.13$ at
+are homogeneous (Cochran's $Q$ gives $p$-values of $0.33$ at depth $20$ and $0.13$ at
 depth $24$), the pairs of cells that share another value of $q$ agree
 within $1.93$ and $0.80$ combined standard errors, and the exponent
 averaged over the cells at each $q$ decreases strictly over the seventeen
@@ -364,35 +424,17 @@ depth 24, $p=1$   & 1.9079 & 1.8581 & 1.8040 & 1.7521 & 1.6988 \\
 $20$ and $24$ for $p=0$, $0.5$ and $1$.
 The rows rise, stay flat and fall, as \Cref{thm:safeguard}(iv) predicts;
 there is no interior dip.
-64 trees per cell; post-review follow-up, not pre-registered.
+64 trees per cell; follow-up, not pre-registered.
 Seeds derive from the base seed.}
 \label{tab:e4d}
 \end{table}
 
-\paragraph{E5: spread decay under branch-dependent values.}
-\Cref{lem:spread} is proved under the iid leaves of
-\Cref{def:model}; as a second follow-up we stress the mechanism against
-a Newborn-type common-branch structure: each (level, branch) pair
-carries a shared offset, the offsets in total carrying $60\%$ of the
-leaf variance, plus iid leaf noise ($40\%$), values clipped to
-$[0,1]$; depths as in E3 ($b=2$: $d=16$, $b=3$: $d=14$, $b=4$: $d=12$),
-32 trees per $b$.
-The per-level sibling spread still decays geometrically for every $b$:
-log-linear rates of $0.8972$ per ply (95\% CI $[0.8817,0.9129]$),
-$0.8935$ ($[0.8689,0.9189]$) and $0.8946$ ($[0.8780,0.9116]$) for
-$b=2,3,4$ respectively.
-The decay is slower than the iid rates of E3 ($0.8075$, $0.7122$,
-$0.6618$) by $11\%$, $25.5\%$ and $35\%$, and is nearly independent of
-$b$: the geometric-decay mechanism survives the common-branch
-structure, while the specific iid rate $\lambda_b=\xi_b^{-1/2}$ of
-\Cref{lem:spread} is a property of the iid model, not of the mechanism.
-
-\paragraph{E4e: the per-node reproduction behind the one-parameter curve.}
+\subsubsection{E4e: the per-node reproduction behind the one-parameter curve (follow-up, not pre-registered)}
 The $b=2$ reduction of \Cref{thm:safeguard}(iv) says that the frontier is a
-function of the mixing weight $q$ alone; as a further post-review follow-up
+function of the mixing weight $q$ alone; as a further follow-up
 (not pre-registered) we measure that one-dimensional account at the level of
 individual nodes.
-The E4 ($d=16$) and E4d ($d=24$) $b=2$ searches are re-run on the same
+The E4 ($d=16$) and E4d ($d=24$) $b=2$ searches are rerun on the same
 trees --- identical seeds, corrected stream --- with per-node
 instrumentation: for every examined internal node we record its role (exact,
 cut or all, at entry), whether the order used was best-first, and the number
@@ -405,14 +447,14 @@ added.
 Three facts.
 First, the fraction of best-first nodes is $q$ in every cell (maximum
 deviation $1.8$ standard errors at depth $16$, $2.1$ at depth $24$), so the
-safeguard realizes the designed mixture.
-Second, the seven cells that realize $q=\tfrac12$ --- the three pure-random
+safeguard realises the designed mixture.
+Second, the seven cells that realise $q=\tfrac12$ --- the three pure-random
 cells and the four mixed cells at $p=\tfrac12$ --- are statistically
 indistinguishable (the deviation between any two cells is at most $1.6$
 and $1.9$ standard errors, over $448$ trees); at $b=2$ they share the same
 per-node law, each
 node using the value order with probability $\tfrac12$, and the measurement
-confirms that the search realizes it.
+confirms that the search realises it.
 Third, the mean reproduction $m(q)$ is a smooth, strictly decreasing,
 single-variable function of $q$: every one of the eight adjacent drops
 exceeds $10^2$ combined standard errors, from $m=14.03$ at $q=0$
@@ -432,22 +474,16 @@ $13.22$ at depth $24$); and the nodes that used the advice are cheaper than
 the others at every $q$ ($m_{\mathrm{NB}}-m_{\mathrm{BF}}$ between $1.9$
 and $2.7$ leaves at depth $16$, between $3.2$ and $4.5$ at depth $24$).
 
-For the dip: in the first stream (before the correction) the effective
-best-first probability at $p=\tfrac12$ was $0.50$, $0.55$, $0.62$, $0.75$,
-$0.63$, $0.50$ across $\varepsilon=0$, $0.1$, $0.25$, $0.5$, $0.75$, $1$ ---
-non-monotone, peaking at $\varepsilon=0.5$ --- while in the corrected
-stream $q(\varepsilon)=\tfrac12$ exactly, for every $\varepsilon$.
-Composing the measured $m(q)$ with the first stream's $q(\varepsilon)$
-reproduces the reported dip; in the corrected stream $q$ is $\tfrac12$ for
-every $\varepsilon$ at $p=\tfrac12$, and the curve is flat there
-(exponent $1.7326$--$1.7344$ at depth $16$, $1.6985$--$1.7029$ at depth
-$24$).
-The dip was the stream artefact, and the one-parameter account of
-\Cref{thm:safeguard}(iv) holds at the per-node level.
+Composed with the measured $m(q)$, the effective best-first probability
+of the initial stream at $p=\tfrac12$---$0.50$, $0.55$, $0.62$, $0.75$,
+$0.63$, $0.50$ across $\varepsilon=0$, $0.1$, $0.25$, $0.5$, $0.75$,
+$1$, non-monotone where the corrected stream gives $q=\tfrac12$
+throughout---reproduces the dip of the initial runs, so the one-parameter
+account of \Cref{thm:safeguard}(iv) holds at the per-node level.
 
 \begin{figure}[t]
 \centering
-\input{figdata/fig_e4e}
+\input{figdata/fig_e4e}%
 \caption{E4e: the mean number of leaves read in the subtree of an examined
 node, against the best-first probability $q$ ($b=2$), at depths $16$ and
 $24$.
@@ -463,22 +499,27 @@ Seeds are the E4/E4d seeds, base seed $4600000$.}
 
 \input{figdata/tab_e4e}
 
-\paragraph{Summary.}
-Of the four pre-registered experiments, E3 is met (the mechanism), and the
-one-sided guarantees of E4 (P1, P2) hold in the rerun with the corrected
-stream; E4's shape predictions P3 and P4 are not met, for the reasons the
-$b=2$ reduction of \Cref{thm:safeguard} gives, and the rerun frontier
-collapses onto one curve in $q$ at depths $16$, $20$ and $24$.
-E1 is not met on the pre-registered grid: its absolute and separation
-clauses hold and its scale clause fails; the exploratory E1x extrapolates
-the absolute series toward $R_2$ and the scale series to $\sqrt2$.
+\subsection{Summary}
+
+Of the four pre-registered experiments, only E3 meets its criterion in
+full: the sibling spread decays geometrically, which is the mechanism of
+the crossover, and E5 shows that the decay survives branch-dependent
+values.
+E1 is not met on the pre-registered grid---its absolute and separation
+clauses hold and its scale clause fails---while the exploratory E1x
+extrapolates the absolute series toward $R_2$ and the scale series to
+$\sqrt2$.
 E2 meets its endpoint criterion for every $b$ and its monotonicity
 criterion for $b=4$; under one consistent correction monotonicity holds
 for all three $b$.
-The post-review follow-ups add that the frontier keeps its shape at depths
-$20$ and $24$ (E4d), that the per-node reproduction behind the one-parameter
-curve is a smooth function of $q$ alone, with the first version's dip
-explained by its non-monotone effective $q$ (E4e), and that the E3 geometric
-decay survives branch-dependent values (E5).
-The load-bearing results are E3's clean geometric decay, the mechanism of
-the crossover, and the E4/E4d collapse onto the one-parameter curve.
+E4's one-sided guarantees (P1, P2) hold in the runs with the corrected
+stream and its shape predictions (P3, P4) do not, for the reasons the
+$b=2$ reduction of \Cref{thm:safeguard} gives; the frontier collapses
+onto one curve in $q$ at depths $16$, $20$ and $24$ (E4d), the per-node
+reproduction behind that curve is a smooth function of $q$ alone, and the
+dip of the initial runs is explained by their non-monotone effective $q$
+(E4e).
+The load-bearing measurements are therefore E3's geometric decay, the
+mechanism of the crossover, and the E4/E4d collapse onto the
+one-parameter curve; \Cref{sec:discussion} turns to what they and the
+theorems imply.

@@ -58,14 +58,6 @@ re-prove.
     positive root of $x^b+x-1=0$~\cite{pearl1982,pearl1980,baudet1978};
     numerically $R_2=1.6180$, $R_3=2.1479$, $R_4=2.6297$.
 \end{itemize}
-We also use Pearl's SCOUT variant: the first child is \emph{evaluated in
-full}---a full-window pruned alpha-beta search of the child's subtree, not
-a leaf-by-leaf minimax evaluation---and each further child is first
-subjected to a boolean \emph{TEST} (a zero-width window at the running
-value) and is evaluated in full only if the test passes.
-We compare SCOUT with full alpha-beta in \Cref{thm:scout}; every theorem
-is proved for full alpha-beta directly.
-
 \paragraph{Ordering models.}
 Write the child values of a MAX node as $V_1,\dots,V_b$ (a MIN node is
 symmetric, by negation).
@@ -123,16 +115,9 @@ on $b$ (\Cref{lem:spread}), with the matching lower bound for $h$ large
 (used in \Cref{thm:crossover}).
 
 \paragraph{Finite-depth correction.}
-The per-depth exponent $N_d^{1/d}$ is biased upward at finite depth.
-Two corrections, fixed before the runs, are used before any endpoint claim.
-(i) An \emph{explicit bias term}: every model is corrected by subtracting
-$\mathrm{bias}_{\mathrm{random}}(b,d)$, the upward bias of the
-random-ordering series measured on its own rows at the same depth, and the
-perfect rows are cross-checked against the exact
-$\mathrm{bias}_{\mathrm{perfect}}(b,d)=\km(b,d)^{1/d}-\sqrt{b}$.
-(ii) A \emph{Richardson cross-check} under the $1/d$ convergence model: given
-estimates $e_1,e_2$ at depths $d_1<d_2$, the extrapolated limit is
-$e_2 - d_1(e_1-e_2)/(d_2-d_1)$, which is exact for sequences of the form
-$L+c/d$.
-The correction itself carries non-negligible uncertainty, which is reported
-where it matters (\Cref{sec:experiments}).
+The per-depth exponent $N_d^{1/d}$ is biased upward at finite depth; the
+correction applied before any endpoint claim was fixed before the runs and
+is described in \Cref{sec:exp-setup}.
+
+With the tree, the cost, the exponent and the four ordering models fixed,
+\Cref{sec:results} states what each model does to the exponent.

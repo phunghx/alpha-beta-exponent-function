@@ -1,18 +1,22 @@
 \section{Introduction}\label{sec:intro}
 
-The asymptotic cost of alpha-beta pruning is known at exactly two points.
+Move ordering decides what alpha-beta pruning costs, and the theory of
+that cost is known at exactly two points.
 With the best child examined first at every node, the search expands the
-minimal tree of Knuth and Moore~\cite{knuth1975} and the number of examined
-leaves grows like $b^{d/2}$, so the exponent is $\sqrt{b}$.
+minimal tree of Knuth and Moore~\cite{knuth1975}, and the number of
+examined leaves grows like $b^{d/2}$, so the exponent---the per-ply growth
+factor of the expected leaf count---is $\sqrt{b}$.
 With the children examined in a uniformly random order, the exponent is the
 random-ordering branching factor $R_b$ of Pearl~\cite{pearl1982} and
 Baudet~\cite{baudet1978}, where $R_b=\xi_b/(1-\xi_b)$ and $\xi_b$ is the
 positive root of $x^b+x-1=0$.
 
-Every practical move-ordering heuristic lives strictly between these two
-points, yet the exponent there has no theory: the interval was named as an
-open problem by Marsland and Campbell in 1982~\cite{marsland1982}, and it has
-not been closed since.
+Every practical move-ordering heuristic, whether it is built from domain
+knowledge, move-history tables or a learned model, lies strictly between
+these two points, yet the exponent there has no theory: the interval was
+named as an open problem by Marsland and Campbell in
+1982~\cite{marsland1982}, and to our knowledge it has not been closed
+since.
 
 Two obstacles stand in the way.
 The first is that ``in between'' is ambiguous.
@@ -35,8 +39,8 @@ the bias carried explicitly.
 
 To learn how the alpha-beta exponent depends on the quality of the move
 ordering, we make the ordering a parameter of the model and analyse the
-resulting search on the uniform $b$-ary game tree with iid continuous leaf
-values---the same model in which both endpoints were derived.
+resulting search on the uniform $b$-ary game tree with independent and
+identically distributed (iid) continuous leaf values---the same model in which both endpoints were derived.
 We prove a finite-depth crossover theorem for absolute-scale noise, bounds
 for a Mallows rank-ordering model that settle both of its ends, and a
 consistency/robustness frontier for alpha-beta under possibly adversarial
@@ -53,19 +57,23 @@ were fixed before the runs.
     plies, up to a factor that depends on $\sigma$ but not on $d$; the
     exponent is $R_b$ for every
     $\sigma>0$ (for $2\le b\le460$; at most $R_b$ for every $b$).
-    The resulting discontinuity at zero noise, and its contrast with the
-    rank scale, are \Cref{cor:dichotomy-abs}; the rank-scale interior is
-    \Cref{conj:dichotomy}.
   \item \emph{Mallows bounds} (\Cref{thm:mallows}): under a
     Mallows-$\theta$ rank-ordering model the exponent is at least $\sqrt b$,
     equals $R_b$ at $\theta=0$, tends to $\sqrt b$ as $\theta\to\infty$
     at an explicit exponential rate, and lies below $R_b$ beyond an explicit
     threshold; the tool is a three-role recursion for near-best-first
     orderings (\Cref{lem:nearperfect}).
-    A $b=2$ two-permutation reduction is a corollary (\Cref{cor:b2}) and
-    the large-$b$ behaviour is a proposition (\Cref{prop:largeb}).
+    A $b=2$ two-permutation reduction is a corollary (\Cref{cor:b2}).
     The full sandwich and strict monotonicity in $\theta$ are conjectured
     (\Cref{conj:mono}).
+  \item The \emph{scale dichotomy} (\Cref{cor:dichotomy-abs}): near-perfect
+    ordering means opposite things on the two scales: on the absolute scale
+    the exponent is $R_b$ however small the noise, whereas on the rank scale
+    it tends to $\sqrt b$, so the map from absolute noise to exponent is
+    discontinuous at zero noise.
+    The strongly ordered regime that motivated the 1982 question lies in
+    the rank-scale interior, which we state as a conjecture
+    (\Cref{conj:dichotomy}).
   \item A \emph{safeguarded ordering frontier} (\Cref{thm:safeguard}): for
     alpha-beta given move-ordering advice that may be corrupted, a scheme
     that mixes the advised order with random order at rate $\varepsilon$ is
@@ -80,9 +88,15 @@ were fixed before the runs.
     This is, to our knowledge, the first algorithms-with-predictions result
     for a pruning search.
   \item An experimental program (\Cref{sec:experiments}) of four pre-registered
-    runs on the searchlib H2 harness, whose success criteria were fixed in
-    advance and are reported whether or not they were met.
-    A defect in the random-number stream of the ordering models was found
-    during revision, and every affected experiment was rerun with a
-    corrected stream.
+    experiments on the searchlib H2 harness, whose success criteria were
+    fixed in advance and are reported whether or not they were met, with
+    four follow-up experiments marked as not pre-registered; the data and
+    the code are public.
 \end{itemize}
+
+\Cref{sec:related} places the work against the classical analyses and the
+algorithms-with-predictions literature, \Cref{sec:prelim} fixes the tree,
+the cost and the four ordering models, \Cref{sec:results} states the
+theorems, \Cref{sec:experiments} tests their finite-depth predictions,
+\Cref{sec:discussion} draws the consequences and states the limits, and
+\Cref{sec:conclusion} concludes; all proofs are in \Cref{app:proofs}.
