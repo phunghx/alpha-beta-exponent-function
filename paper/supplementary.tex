@@ -1,31 +1,100 @@
 %=======================================================================
-%  Appendix A -- Proofs
-%  One proof environment per result of Section 4, in the order stated.
-%  Machinery first (window monotonicity, rank invariance, the
-%  certificate bound, the position-value correlation lemma), then the
-%  exponent bounds, the one-sided SCOUT comparison, the finite-depth
-%  crossover (spread decay, tails, near-uniformity, frontier
-%  comparison), the near-best-first role recursion behind the Mallows
-%  and safeguarded results.
-%  Revision 2026-12-08 (simulated review 2): lem:cost, claim:nb and the
-%  Mallows coupling were removed (lem:cost compared the wrong
-%  quantities; claim:nb(i) was false; the coupling was unproved); the
-%  submultiplicativity existence argument was withdrawn (selection bias
-%  of the reached frontier).  See RESPONSE_pearl_sim.md.
+%  Supplementary Material for
+%  "The Alpha-Beta Exponent as a Function of Move-Ordering Quality"
+%
+%  The proofs of the results stated in main.tex. Numbers with the prefix S
+%  belong to this document; references to the main paper (prefix M- in the
+%  source) are read from main.aux with the xr package, so main.tex is
+%  compiled first. compile.sh runs the whole sequence.
+%
+%  Build:  latexmk -pdf main.tex && latexmk -pdf supplementary.tex
+%          && latexmk -g -pdf main.tex
 %=======================================================================
-\section{Proofs}\label{app:proofs}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
 
-We collect the machinery first and then prove the results in the order of \Cref{sec:results}.
-Throughout, the tree is the uniform $b$-ary tree of \Cref{def:model} with
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\definecolor{c1}{RGB}{31,119,180}
+\definecolor{c2}{RGB}{214,39,40}
+\definecolor{c3}{RGB}{44,160,44}
+\definecolor{c4}{RGB}{148,103,189}
+\definecolor{c5}{RGB}{230,159,0}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\usepackage{xr}
+\externaldocument[M-]{main}
+\usepackage[colorlinks=true,linkcolor=c1,citecolor=c3,urlcolor=c4]{hyperref}
+\usepackage{aliascnt}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% One number sequence for all theorem-like items. Each environment gets an
+% alias of the theorem counter (aliascnt), so that cleveref names it by its
+% own type: with a plainly shared counter, cleveref 0.21 under the 2024-11
+% LaTeX kernel labels every item "Theorem".
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+% S numbering, set before the aliases below copy \thetheorem.
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\crefname{theorem}{Theorem}{Theorems}
+% (one line: compile.sh copies \newcommand lines into the figure preambles)
+\newcommand{\sharedtheorem}[3]{\newaliascnt{#1}{theorem}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}\crefname{#1}{#2}{#3}\Crefname{#1}{#2}{#3}}
+\sharedtheorem{lemma}{Lemma}{Lemmas}
+\sharedtheorem{proposition}{Proposition}{Propositions}
+\sharedtheorem{corollary}{Corollary}{Corollaries}
+\sharedtheorem{conjecture}{Conjecture}{Conjectures}
+\sharedtheorem{claim}{Claim}{Claims}
+\sharedtheorem{observation}{Observation}{Observations}
+\theoremstyle{definition}
+\sharedtheorem{definition}{Definition}{Definitions}
+\sharedtheorem{assumption}{Assumption}{Assumptions}
+\theoremstyle{remark}
+\sharedtheorem{remark}{Remark}{Remarks}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\defeq}{\vcentcolon=}
+\newcommand{\km}{\mathrm{km}}
+\newcommand{\hstar}{h^{*}}
+\newcommand{\Astar}{A^{*}}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\title{Supplementary Material for\\ ``The Alpha-Beta Exponent as a
+  Function of Move-Ordering Quality''}
+\author{Huynh Xuan Phung\\
+  Ho Chi Minh City University of Technology and Engineering,\\
+  Vo Van Ngan Street, Thu Duc City, Ho Chi Minh City, Vietnam\\
+  \texttt{phunghx@hcmute.edu.vn}}
+\date{}
+
+\begin{document}
+\maketitle
+
+This supplement contains the proofs of the results stated in the main
+paper.
+Numbers with the prefix S (Lemma~S1, equation~(S1), Section~S1) refer to
+this supplement; numbers without it refer to the main paper.
+We collect the machinery first and then prove the results in the order of \Cref*{M-sec:results}.
+Throughout, the tree is the uniform $b$-ary tree of \Cref*{M-def:model} with
 iid continuous leaves, the search is depth-first alpha-beta with the
-window discipline of \Cref{def:cost}, and the ordering model $\mathcal{M}$
+window discipline of \Cref*{M-def:cost}, and the ordering model $\mathcal{M}$
 is any of perfect, random, $\mathrm{abs}(\sigma)$, $\mathrm{scale}(\sigma)$,
 $\mathrm{mallows}(\theta)$ or $\mathrm{safe}(\varepsilon,p)$.
 A node is \emph{searched} when the recursion reaches it; its
 \emph{children are examined in its order}, and the running window is
-updated as in \Cref{def:cost}.
+updated as in \Cref*{M-def:cost}.
 
-\subsection{Machinery}
+\section{Machinery}\label{sec:s-machinery}
 
 \paragraph{Window monotonicity.}
 The first fact is that a windowed search is monotone in its window: a
@@ -221,7 +290,7 @@ sample and their expected cost need not be $a_{d'}$.
 We therefore prove existence only where we identify the limit: perfect
 ordering ($\sqrt b$, \cite{knuth1975}), random ordering ($R_b$,
 \cite{pearl1982}), and $\mathrm{abs}(\sigma)$ ($R_b$, for
-$2\le b\le460$, \Cref{thm:crossover}).
+$2\le b\le460$, \Cref*{M-thm:crossover}).
 For $\mathrm{mallows}(\theta)$ and $\mathrm{safe}(\varepsilon,p)$ our
 bounds are stated for $\underline{\rho}_b$ and $\overline{\rho}_b$
 separately.
@@ -239,23 +308,23 @@ $\Prob\bigl(N_d^{1/d}\ge t\,(\E N_d)^{1/d}\bigr)\le t^{-d}$.
 So the per-tree exponent exceeds the expected-count exponent only with
 exponentially small probability; that the two have the same limit is not
 proved here, and the random-ordering control of
-\Cref{sec:experiments} measures the combined finite-depth bias of the
+\Cref*{M-sec:experiments} measures the combined finite-depth bias of the
 estimator.
 
-\subsection{Exponent bounds and existence}
+\section{Exponent bounds and existence}\label{sec:s-bounds}
 
-\begin{proof}[Proof of \Cref{thm:limit}]
+\begin{proof}[Proof of \Cref*{M-thm:limit}]
 The bounds are \Cref{lem:branch}.
 The limit exists and equals $\sqrt b$ under perfect ordering, because
 $\E N_d=\km(b,d)$~\cite{knuth1975}; it exists and equals $R_b$ under
 random ordering~\cite{pearl1982}; and it exists and equals $R_b$ under
-$\mathrm{abs}(\sigma)$ for $2\le b\le460$ by \Cref{thm:crossover}(c).
+$\mathrm{abs}(\sigma)$ for $2\le b\le460$ by \Cref*{M-thm:crossover}(c).
 Leaf-law invariance for rank-based models is \Cref{lem:rankinv}.
 The statements on the per-tree exponent are the two inequalities of the
 preceding paragraph.
 \end{proof}
 
-\subsection{SCOUT and full alpha-beta}
+\section{SCOUT and full alpha-beta}\label{sec:s-scout}
 
 We also use Pearl's SCOUT variant: the first child is \emph{evaluated in
 full}---a full-window pruned alpha-beta search of the child's subtree, not
@@ -263,7 +332,7 @@ a leaf-by-leaf minimax evaluation---and each further child is first
 subjected to a boolean \emph{TEST} (a zero-width window at the running
 value) and is evaluated in full only if the test passes.
 Here we compare SCOUT with full alpha-beta; every theorem of
-\Cref{sec:results} is proved for full alpha-beta directly.
+\Cref*{M-sec:results} is proved for full alpha-beta directly.
 
 \begin{proposition}[SCOUT and full alpha-beta]\label{thm:scout}
 For every ordering model, the SCOUT/TEST search described above
@@ -289,7 +358,7 @@ Fix the tree and the orders at every node.
 At a node $v$ of height $h$, SCOUT evaluates its first child in full, and
 each later child $c$ is tested (a zero-width window) and evaluated in
 full if the test passes; the full evaluation is the full-window
-alpha-beta search of the child (\Cref{sec:prelim}).
+alpha-beta search of the child (\Cref*{M-sec:prelim}).
 Write $\mathrm{Full}(c)$ for the number of leaves read by the full-window
 alpha-beta search of the subtree of $c$.
 By \Cref{lem:mono}, a test of $c$ reads at most $\mathrm{Full}(c)$
@@ -319,13 +388,13 @@ $v$, so it uses neither an optimality of best-first order for a zero-width
 window nor any bound on the cost of an inversion.
 \end{proof}
 
-\subsection{The finite-depth crossover}
+\section{The finite-depth crossover}\label{sec:s-crossover}
 
 The mechanism of the crossover is the geometric decay of the sibling
 spread.
 
 \begin{observation}[Level values are root values of fresh trees]\label{obs:level}
-Under \Cref{def:model}, the value of a node of height $h$ is distributed
+Under \Cref*{M-def:model}, the value of a node of height $h$ is distributed
 as the root value of a fresh $b$-ary tree of height $h$ with the same
 parity convention (the leaves of the subtree are a disjoint set of iid
 leaves), and the values of all nodes of a fixed level are mutually
@@ -347,7 +416,7 @@ paragraph.
 \end{observation}
 
 \begin{lemma}[Sibling spread decays geometrically]\label{lem:spread}
-Under \Cref{def:model}, $S_h\le C_b\,\lambda_b^{\,h}$ for constants
+Under \Cref*{M-def:model}, $S_h\le C_b\,\lambda_b^{\,h}$ for constants
 $C_b>0$ and $\lambda_b\in(0,1)$, both depending only on $b$.
 \end{lemma}
 
@@ -367,7 +436,7 @@ The CDF of the level value at height $2k$ is therefore $f_b^{\,k}$
 (the $k$-fold iterate).
 The function $f_b$ has a unique fixed point $q_b\in(0,1)$ and
 $\nu_b:=f_b'(q_b)$ satisfies $\nu_b\in(1,b^2)$~\cite[Lemma~2]{akn2005}.
-The tree of \Cref{def:model} is the tree model of
+The tree of \Cref*{M-def:model} is the tree model of
 Ali Khan, Devroye and Neininger~\cite{akn2005}, whose Theorem~1 states
 that, with $n=b^{2k}$ and $\alpha=\log\nu_b/\log(b^2)$,
 $n^{\alpha}\bigl(F_V(W_n)-q_b\bigr)$ converges in distribution to a
@@ -565,7 +634,7 @@ two-ply operator $f_b(x)=(1-(1-x)^b)^b$ at its fixed point
 $q_b\in(0,1)$.
 Numerically $\lambda_2=0.8090$, $\lambda_3=0.7160$ and
 $\lambda_4=0.6574$.
-The per-ply rates measured in \Cref{sec:experiments} (E3), $0.8075$,
+The per-ply rates measured in \Cref*{M-sec:experiments} (E3), $0.8075$,
 $0.7122$ and $0.6618$, agree with these within $0.7\%$; the agreement
 is confirmation of the mechanism, not part of the bound.
 \end{remark}
@@ -868,7 +937,7 @@ As $T_{m,2}\le T_{m,r}$, summing over $i$ and $c$,
 Summing over $j$ gives \Cref{eq:frontier}.
 \end{proof}
 
-\begin{proof}[Proof of \Cref{thm:crossover}]
+\begin{proof}[Proof of \Cref*{M-thm:crossover}]
 Fix $b$ and $\sigma>0$, and write $a_h^\sigma$, $a_h^U$ for the expected
 full-window costs under $\mathrm{abs}(\sigma)$ and under random ordering;
 $\E N_d=a_d^\sigma$ since the root is searched in the full window.
@@ -989,7 +1058,7 @@ for every $n$, and \Cref{eq:split} with $n=d-H_\sigma$ gives
   \ \le\ \E N_d\ \le\ \tfrac32\,b^{H_\sigma}\,a^{U}_{d-H_\sigma}
   \qquad(d\ge H_\sigma),
 \]
-which is the rate in \Cref{thm:crossover}(c).
+which is the rate in \Cref*{M-thm:crossover}(c).
 As $H_\sigma$ does not depend on $d$ and $(a^{U}_n)^{1/n}\to R_b$, taking
 $d$-th roots gives $\rho_b(\mathrm{abs}(\sigma))=R_b$, the limit existing.
 The hypothesis $\lambda_bR_b<\sqrt b$ was checked for every integer
@@ -1000,13 +1069,13 @@ It enters only through the comparison $U_{n-j}\le U_n(\sqrt b)^{1-j}$,
 which uses the worst-case certificate bound for windowed searches; a
 sharper lower bound on the windowed random-ordering cost would remove it.
 
-The two regimes are compared at finite depth in \Cref{sec:experiments}
+The two regimes are compared at finite depth in \Cref*{M-sec:experiments}
 (E1, E1x).
 The discontinuity of $\sigma\mapsto\rho_b(\mathrm{abs}(\sigma))$ at
-$\sigma=0$ is \Cref{cor:dichotomy-abs}.
+$\sigma=0$ is \Cref*{M-cor:dichotomy-abs}.
 \end{proof}
 
-\subsection{Near-best-first orderings: the Mallows and safeguarded bounds}
+\section{Near-best-first orderings: the Mallows and safeguarded bounds}\label{sec:s-nearbest}
 
 The Mallows and safeguarded models choose the best-first order at every
 node with a probability that does not depend on the values.
@@ -1106,7 +1175,7 @@ implicit function theorem $r_b$ is differentiable at $0$ and
 $r_b(\eta)=\sqrt b+O(\eta)$.
 \end{proof}
 
-\begin{proof}[Proof of \Cref{thm:mallows}]
+\begin{proof}[Proof of \Cref*{M-thm:mallows}]
 \emph{(i)}
 The lower bound is \Cref{lem:branch}.
 The Mallows weight of the best-first order is
@@ -1167,13 +1236,13 @@ Moving it earlier tightens the window of the child it overtakes but
 loosens its own, and whether the net effect is a saving depends on how
 the deep cut-off savings of a subtree vary with its value, which we
 cannot control.
-This is why the interior is stated as \Cref{conj:mono}.
+This is why the interior is stated as \Cref*{M-conj:mono}.
 \end{proof}
 
-\begin{proof}[Proof of \Cref{cor:b2}]
+\begin{proof}[Proof of \Cref*{M-cor:b2}]
 For $b=2$ there are exactly two orders, the perfect (best-first) order
 $\pi_0$ and the worst order $\pi_1$ (its reverse).
-With the prefix-overlap distance $d$ of \Cref{sec:prelim},
+With the prefix-overlap distance $d$ of \Cref*{M-sec:prelim},
 $d(\pi_0,\pi_0)=0$ and $d(\pi_1,\pi_0)=1/2$: the two orders disagree at the
 first position (the full unit contribution there) and agree at the second
 (the two sets of top-two children coincide, giving no contribution), and the
@@ -1188,12 +1257,12 @@ The endpoints are the closed forms $R_2=\varphi=(1+\sqrt5)/2$ (since
 $\xi_2=1/\varphi$ is the positive root of $x^2+x-1=0$ and
 $R_2=\xi_2/(1-\xi_2)=\varphi$) and $\sqrt2$.
 The intermediate exponent $\rho_2(\theta)$ is a function of $q(\theta)$,
-measured in \Cref{sec:experiments}; we do not claim a closed form for it.
+measured in \Cref*{M-sec:experiments}; we do not claim a closed form for it.
 \end{proof}
 
-\subsection{Safeguarded ordering}
+\section{Safeguarded ordering}\label{sec:s-safeguard}
 
-\begin{proof}[Proof of \Cref{thm:safeguard}]
+\begin{proof}[Proof of \Cref*{M-thm:safeguard}]
 \emph{(i) Consistency.}
 At $(\varepsilon,p)=(0,0)$ the per-node policy is the perfect order with
 probability one, so $\E N_d=\km(b,d)$ and $R(0,0)=\sqrt b$, the limit
@@ -1224,7 +1293,7 @@ per-node policy is best-first with probability
 $q=\varepsilon/2+(1-\varepsilon)(1-p)$ and the reverse otherwise,
 independently across nodes.
 The law of the search therefore depends on $(\varepsilon,p)$ only through
-$q$, and it is the two-permutation model of \Cref{cor:b2} at that $q$;
+$q$, and it is the two-permutation model of \Cref*{M-cor:b2} at that $q$;
 writing $\rho_2(q)$ for its exponent (limits and $\liminf$/$\limsup$
 alike), $R(\varepsilon,p)=\rho_2(q)$.
 For fixed $p$, $q$ is affine in $\varepsilon$, with slope $p-\tfrac12$,
@@ -1233,3 +1302,7 @@ At $p=\tfrac12$ it is $\tfrac12$ for every $\varepsilon$, the uniform
 order, so $R(\varepsilon,\tfrac12)=R_2$ exactly.
 \end{proof}
 
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

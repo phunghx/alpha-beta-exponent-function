@@ -11,8 +11,8 @@ Mallows order close to best-first gives an exponent close to $\sqrt b$
 that may be corrupted.
 We first bound the exponent of \Cref{eq:exponent} for every model used in
 this paper and say where the limit is known to exist.
-Proofs are in \Cref{app:proofs}; the technical lemmas they use are stated
-there and referenced.
+Proofs are in the Supplementary Material; the technical lemmas they use
+are stated there, numbered with the prefix S, and referenced.
 Throughout, $\overline{\rho}_b(\mathcal{M})$ and
 $\underline{\rho}_b(\mathcal{M})$ denote the $\limsup$ and $\liminf$ of
 $(\E N_d)^{1/d}$, and $\rho_b(\mathcal{M})$ their common value when the
@@ -40,7 +40,7 @@ Existence is not inherited from the random-ordering case: under a
 value-dependent order, whether a node is reached depends on its value, so
 the subtrees the search reaches are a biased sample, and a
 submultiplicativity argument that ignores this fails
-(\Cref{app:proofs}, after \Cref{lem:branch}).
+(\Supref{sec:s-machinery}, after \Supref{lem:branch}).
 For $\mathrm{mallows}(\theta)$ and $\mathrm{safe}(\varepsilon,p)$ we
 therefore state every bound for $\underline{\rho}_b$ and
 $\overline{\rho}_b$ separately; existence of the limit there is open.
@@ -52,7 +52,7 @@ absolute-noise model.
 \begin{enumerate}[label=(\alph*)]
   \item \emph{(Mechanism.)} The sibling spread decays geometrically in the
     height: $S_h\le C_b\,\lambda_b^{\,h}$ for constants $C_b>0$ and
-    $\lambda_b\in(0,1)$, both depending only on $b$ (\Cref{lem:spread}),
+    $\lambda_b\in(0,1)$, both depending only on $b$ (\Supref{lem:spread}),
     with the matching lower bound $S_h\ge c_b\,\lambda_b^{\,h}$ for $h$
     large.
   \item \emph{(Crossover height.)} Write
@@ -91,7 +91,7 @@ $\log(a^U_{d-H_\sigma})^{1/d}$ by $O(\log(1/\sigma)/d)$, and the
 crossover completes as $d\to\infty$ at that rate.
 
 \begin{remark}[Attribution]\label{rem:crossover}
-The spread decay of part (a) is proved in \Cref{lem:spread}: the CDF
+The spread decay of part (a) is proved in \Supref{lem:spread}: the CDF
 of the level value at height $2k$ is the $k$-fold iterate of the
 two-ply map $f_b$, and the limit is given by Theorem~1 in
 Ali Khan, Devroye and Neininger~\cite{akn2005}; the uniform $L^2$ bound
@@ -100,9 +100,9 @@ tail-sum formula, the small-argument decay $f_b^{\,j}(s)\le
 C_be^{-c_bb^j}$ and the rescaled-distance bound, and the non-degeneracy
 of the limit yields the matching lower bound.
 The rest of the proof is new: stretched-exponential tails of the level
-values (\Cref{lem:tails}), the near-uniformity of the noisy order
-(\Cref{lem:rank}, a Gaussian-polytope total-variation estimate), and a
-frontier comparison (\Cref{lem:frontier}) that switches the orders from
+values (\Supref{lem:tails}), the near-uniformity of the noisy order
+(\Supref{lem:rank}, a Gaussian-polytope total-variation estimate), and a
+frontier comparison (\Supref{lem:frontier}) that switches the orders from
 noisy to uniform one level at a time, keeping the orders above each
 switched level uniform so that whether a node is reached is independent
 of its subtree.
@@ -111,7 +111,7 @@ limit~\cite{pearl1982}.
 The hypothesis $\lambda_bR_b<\sqrt b$ is needed only for the lower half
 of (c), where the worst-case certificate bound is used to compare
 random-ordering costs at different depths; it was checked numerically for
-every integer $2\le b\le460$ (\Cref{app:proofs}).
+every integer $2\le b\le460$ (\Supref{sec:s-crossover}).
 \end{remark}
 
 \begin{theorem}[Mallows bounds]\label{thm:mallows}
@@ -119,7 +119,7 @@ Let $\eta_b(\theta)\defeq1-1/Z_b(\theta)$, where
 $Z_b(\theta)=\sum_\pi e^{-\theta d(\pi,\pi_0)}$ is the Mallows normaliser
 (it does not depend on the values), and let $r_b(\eta)$ be the spectral
 radius of the $3\times3$ role matrix $M_b(\eta)$ of
-\Cref{lem:nearperfect}.
+\Supref{lem:nearperfect}.
 \begin{enumerate}[label=(\roman*)]
   \item For every $\theta\ge0$,
     $\sqrt b\le\underline{\rho}_b(\theta)\le\overline{\rho}_b(\theta)
@@ -142,7 +142,7 @@ the limit $\theta\to\infty$ does not follow from the minimal tree alone:
 for each fixed $\theta$ the order is imperfect at a positive fraction of
 the nodes at every depth, and the limits in $d$ and $\theta$ must be
 exchanged.
-\Cref{lem:nearperfect} does this with a three-role recursion (exact, cut
+\Supref{lem:nearperfect} does this with a three-role recursion (exact, cut
 and all nodes) whose spectral radius tends to $\sqrt b$ as the per-node
 error probability tends to $0$.
 The same recursion gives the upper bound (i), which is below $R_b$ beyond
@@ -166,7 +166,7 @@ blocks a proof of the interior is that the per-node cost is not monotone
 in the order's quality in any simple sense: moving a higher-valued child
 earlier tightens the window of the child it overtakes and loosens its
 own, and the net effect depends on how a subtree's deep cut-off savings
-vary with its value (\Cref{app:proofs}).
+vary with its value (\Supref{sec:s-nearbest}).
 The conjecture is supported by the decreasing measured E2 curve and by
 the E4/E4d frontier, which is monotone in $q$ at every $p$
 (\Cref{sec:experiments}).
@@ -269,8 +269,8 @@ The naive statement is trivial: worst-case adversarial advice gives $b^d$, no
 better than plain minimax, so the content is in the \emph{safeguarded} scheme.
 Parts (i) and (ii) are the two endpoints, recovered from the classical
 results; part (iii) is the robustness counterpart of consistency in the
-algorithms-with-predictions sense, and it follows from
-\Cref{lem:nearperfect}.
+algorithms-with-predictions sense~\cite{lykouris2021}, and it follows from
+\Supref{lem:nearperfect}.
 Part (iv) is the one-dimensional account of the frontier at $b=2$: the
 mixing weight acts only through $q$.
 If $\rho_2$ is decreasing in $q$ (\Cref{conj:mono}), the frontier is

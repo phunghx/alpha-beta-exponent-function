@@ -55,25 +55,46 @@ curve.
 The empirical line continues with the best-first fixed-depth experiments of
 Plaat, Schaeffer, Pijls and de~Bruin~\cite{plaat1996}.
 
-The modern line is algorithms with predictions, which has so far addressed
-search outside game trees: search games with adversarial
-targets~\cite{angelopoulos2024}; target-location tree search, first with a
-point prediction~\cite{dinitz2026} and then with a predicted distribution
-of unknown quality, whose overhead has a matching upper and lower
-bound~\cite{dinitz2026b}; and tree navigation under permanently noisy local
-advice, where the expected cost undergoes a phase transition in the noise
-level~\cite{boczkowski2021}.
-In all of these the predicted object is the target or its location, not the
-order of the moves.
+The modern line is algorithms with predictions, in which an algorithm
+given machine-learned advice should improve as the error of the advice
+falls, yet never do worse than a bound that holds without the
+advice~\cite{lykouris2021}.
+An algorithm is then judged by the pair of its performances under trusted
+and under untrusted advice, and the Pareto-optimal pairs are the
+target~\cite{angelopoulos2024untrusted}.
+This line has so far addressed search outside game trees: search games
+with adversarial targets~\cite{angelopoulos2024}; target-location tree
+search, first with a point prediction~\cite{dinitz2026} and then with a
+predicted distribution of unknown quality, whose overhead has a matching
+upper and lower bound~\cite{dinitz2026b}, a setting first studied for
+binary search on a sorted array~\cite{dinitz2024}; tree navigation under
+permanently noisy local advice, where the expected cost undergoes a phase
+transition in the noise level~\cite{boczkowski2021}, as does the expected
+number of queries~\cite{boczkowski2025}; and search on a tree whose nodes
+predict their distance to the goal, where the distance travelled is at
+most a constant times the optimum plus a term linear in the prediction
+error~\cite{banerjee2023}.
+That last work is motivated by the score functions that guide the
+exploration of large game trees, but in all of these the predicted object
+is the target or its location, not the order of the moves.
+Mixing the advice with a baseline that ignores it is itself a known way to
+make such an algorithm robust: in online graph exploration, interpolating
+between a prediction-based algorithm and the nearest-neighbour rule keeps
+the gains on inputs where the predictions are good and bounds the cost on
+every input~\cite{eberle2022}.
+Our safeguarded order applies a similar device at every node of a game
+tree, with the uniformly random order as the baseline.
 Practical game programs obtain move ordering from domain heuristics,
 move-history tables, or learned models; the quality of that ordering is the
 quantity our parameter measures, and \Cref{thm:safeguard} is, to our
 knowledge, the first consistency/robustness frontier of this kind for a
 pruning search.
-Finally, the nearest probabilistic game-tree results checked at the planning
-stage concern the value, not the cost, of the search: the finite-depth
-behaviour of alpha-beta on random trees~\cite{boige2025}, noisy min-max
-games on trees~\cite{angel2026}, and the parity oscillation of minimax on
-random trees~\cite{levene2023}; all leave the exponent untouched.
+Finally, the nearest recent probabilistic game-tree results concern the
+value, not the cost, of the search: the finite-depth behaviour of
+alpha-beta on random trees~\cite{boige2025}, noisy min-max games on
+trees~\cite{angel2026}, the parity oscillation of minimax on random
+trees~\cite{levene2023}, and random perfect-information games, whose value
+distribution is characterised by the fixed points of a value-generating
+function~\cite{flesch2023}; all leave the exponent untouched.
 None of these works derives the exponent from a generative model of the
 order, and \Cref{sec:prelim} sets up such a model.
