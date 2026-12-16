@@ -492,7 +492,7 @@ $L_j\ge L^*+(L_{j_0}-L^*)b^{\,j-j_0}$, hence
   f_b^{\,j}(s_b)\ \le\ C_b\,e^{-c_b b^{\,j}}
   \qquad(j\ge0),
 \end{equation}
-with $c_b\defeq L_{j_0}-L^*>0$ and $C_b\ge1$ absorbing the first
+with $c_b\defeq(L_{j_0}-L^*)\,b^{-j_0}>0$ and $C_b\ge1$ absorbing the first
 $j_0$ iterates.
 \emph{(ii) Rescaled distance.}
 Write $v_0=s_b$, $v_{j+1}=g_b(v_j)$,
@@ -623,7 +623,7 @@ inequality, with $X_i'\stackrel{ind}{=}X_i$,
   \;\le\;\frac12\sum_{i=1}^{b}\E\bigl[(X_i-X_i')^2\bigr]
   \;=\;b\,\Var(X).
 \]
-Hence $S_{2k+1}\le\sqrt b\,S_{2k}\le(\sqrt b/\nu_b^{1/2})\,C_b\,
+Hence $S_{2k+1}\le\sqrt b\,S_{2k}\le\sqrt b\,\nu_b^{1/2}\,C_b\,
 \nu_b^{-(2k+1)/2}$.
 
 Taking $\lambda_b:=\nu_b^{-1/2}\in(0,1)$ and absorbing the parity
@@ -730,13 +730,13 @@ uniform random permutation.
 Then, pointwise in the values,
 \begin{equation}\label{eq:ranktv}
   \mathrm{TV}\bigl(\Law(\pi\mid V),\,U\bigr)
-  \ \le\ C(b)\,\min\bigl(1,\,W(V)/\sigma\bigr),
+  \ \le\ \min\bigl(1,\,C(b)\,W(V)/\sigma\bigr),
 \end{equation}
-and, if each child value has standard deviation at most $s$ (as when
-the children are nodes of height $h-1$ and $s=S_{h-1}$),
+and, if the child values are iid with standard deviation at most $s$
+(as when the children are nodes of height $h-1$ and $s=S_{h-1}$),
 \begin{equation}\label{eq:rankmarg}
-  \E_V\,\mathrm{TV}\bigl(\Law(\pi),\,U\bigr)
-  \ \le\ C(b)\,\min\bigl(1,\,b^2 s/\sigma\bigr).
+  \E_V\,\mathrm{TV}\bigl(\Law(\pi\mid V),\,U\bigr)
+  \ \le\ \min\bigl(1,\,C(b)\,b^2 s/\sigma\bigr).
 \end{equation}
 In particular, in the regime $s\le\sigma/b^2$ the induced order is
 close to uniform in total variation, at distance $O(b^2 s/\sigma)$.
@@ -793,23 +793,26 @@ measure is invariant under coordinate permutations, so
   \Prob(Z\in P_\pi(0))=\frac1{b!}
   \qquad\text{for every }\pi.
 \]
-For a single shift parameter $s$ of one pair $\{i,j\}$ (the other
-inequalities fixed), the coarea formula gives
+For one pair $\{i,j\}$, write its inequality as $Z_j-Z_i\le u/\sigma$,
+with the shift $u$ on the value scale (the other inequalities fixed).
+The coarea formula and the chain rule give
 \[
-  \frac{\mathrm{d}}{\mathrm{d}s}\,
-  \Prob\bigl(Z\in\{Z_j-Z_i\le s\}\cap Q\bigr)
-  =\frac{1}{\sqrt2}\,
-  \mathrm{d}S_{\Phi_b}\bigl(\{Z_j-Z_i=s\}\cap Q\bigr)
-  \le\frac{1}{\sqrt2}\cdot\sqrt2\cdot
-  \sup_t\,\phi_{\mathcal{N}(0,2\sigma^2)}(t)
+  \begin{aligned}
+  \frac{\mathrm{d}}{\mathrm{d}u}\,
+  \Prob\bigl(Z\in\{Z_j-Z_i\le u/\sigma\}\cap Q\bigr)
+  &=\frac{1}{\sigma}\cdot\frac{1}{\sqrt2}\,
+  \mathrm{d}S_{\Phi_b}\bigl(\{Z_j-Z_i=u/\sigma\}\cap Q\bigr)\\
+  &\le\frac{1}{\sigma}\cdot\frac{1}{\sqrt2}\cdot\sqrt2\cdot
+  \sup_t\,\phi_{\mathcal{N}(0,2)}(t)
   =\frac{1}{2\sqrt\pi\,\sigma},
+  \end{aligned}
 \]
 where $\mathrm{d}S_{\Phi_b}$ is the Gaussian surface measure: the
 factor $\sqrt2=\lVert e_j-e_i\rVert$ is the norm of the normal, and
 the last inequality compares the surface mass of the face with the
-full hyperplane, whose mass is the marginal density of
-$Z_j-Z_i\sim\mathcal{N}(0,2\sigma^2)$, at most
-$1/(\sqrt{2\pi}\sqrt2\,\sigma)$.
+full hyperplane, whose mass is $\sqrt2$ times the marginal density of
+$Z_j-Z_i\sim\mathcal{N}(0,2)$, which is at most
+$1/(\sqrt{2\pi}\sqrt2)=1/(2\sqrt\pi)$.
 Differentiating in one shift at a time and integrating along the
 straight path $t:0\to1$,
 \[
@@ -820,22 +823,22 @@ straight path $t:0\to1$,
   \;=\;\frac{W(V)}{2\sigma\sqrt\pi},
 \]
 and summing over the $b!$ permutations and halving gives
-\Cref{eq:ranktv} with $C(b)=b!/(4\sqrt\pi)$, capped at $1$ in the
-other regime.
+\Cref{eq:ranktv} with $C(b)=b!/(4\sqrt\pi)$, since a total-variation
+distance is also at most $1$.
 
 For \Cref{eq:rankmarg}, let $s_b(V)$ be the standard deviation of the
 $b$ values.
 Since $\sum_{i<j}(V_i-V_j)^2=b\sum_i(V_i-\bar V)^2=b^2s_b^2$,
 Cauchy--Schwarz gives
 $W(V)\le\sqrt{b(b-1)/2}\cdot b\,s_b\le b^2s_b(V)$ pointwise.
-If each child value has standard deviation at most $s$ (as when the
-children are level-$(h-1)$ nodes and $s=S_{h-1}$), the $V_i$ are
-independent with variance $\le s^2$, so, with
+If the child values are iid with variance at most $s^2$ (as when the
+children are level-$(h-1)$ nodes and $s=S_{h-1}$), then, with
 $\bar V=\frac1b\sum_iV_i$,
 \[
   \E[s_b(V)^2]
   \;=\;\frac1b\sum_i\E[(V_i-\bar V)^2]
-  \;=\;\Bigl(1-\frac1b\Bigr)s^2,
+  \;=\;\Bigl(1-\frac1b\Bigr)\Var(V_1)
+  \;\le\;\Bigl(1-\frac1b\Bigr)s^2,
 \]
 and Jensen gives $\E_VW(V)\le b^2\E[s_b(V)]\le b^2s$;
 \Cref{eq:rankmarg} then follows from \Cref{eq:ranktv} and Jensen for
@@ -980,7 +983,7 @@ $\Var(W_{b^{2k}})=\nu_b^{-2k}\Var(Y_k)\ge c_b\,\nu_b^{-2k}$,
 which is $S_{2k}\ge c_b'\,\nu_b^{-k}$.
 The Efron--Stein argument of \Cref{lem:spread} applied one ply higher
 gives $S_{2k+2}\le\sqrt b\,S_{2k+1}$, so
-$S_{2k+1}\ge S_{2k+2}/\sqrt b\ge c_b'\,\nu_b^{-(k+1)}$, and both
+$S_{2k+1}\ge S_{2k+2}/\sqrt b\ge(c_b'/\sqrt b)\,\nu_b^{-(k+1)}$, and both
 parities satisfy $S_h\ge c_b''\lambda_b^{\,h}$ for $h$ large.
 With $h_\sigma\defeq\min\{h\ge1: S_h<\sigma\}$ (which exists since
 $S_h\to0$), for $h_\sigma$ large,
@@ -1527,17 +1530,20 @@ for one node at each depth (the others follow by the symmetry of the
 tree) and each of the $2^{2^d-2}$ best-first/worst-first patterns of the
 other nodes, compared the numbers of leaves read under the two orders at
 that node: the best-first order never reads more, on any single tree.
-From depth $4$ on this fails for single trees: in random samples the
-best-first order reads more in $1.3\%$ of the (tree, pattern, node)
-triples at $d=4$ and $2.2\%$ at $d=5$, by up to $2$ and $4$ leaves, while
-the average over the trees is negative for every pattern sampled, as the
-theorem says.
+From depth $4$ on this fails for single trees.
+We took one node at each depth and, for each of $2000$ uniformly
+random patterns of the other nodes, drew $500$ trees with uniformly
+random leaf ranks: the best-first order reads more in $1.2\%$ of the
+(tree, pattern, node) triples at $d=4$ and $1.8\%$ at $d=5$, by up to
+$2$ and $4$ leaves, while the average over the trees is negative for
+every pattern sampled, in line with the theorem.
 The same script compares the rule of \Cref{lem:leafrule}(i) with a direct
 alpha-beta search on random trees of depth up to $5$, including windows
 that tie with leaf values, and the two agree in every case; and a
 discretised form of the recursion \Cref{eq:cb,eq:cw} satisfies
 (P1)--(P4) up to rounding at every height up to $10$.
-The scripts are in the code archive.
+The scripts (\texttt{exact\_check.py}, \texttt{reversal\_rates.py} and
+\texttt{invariants.py}) are in the code archive.
 \end{remark}
 
 \section{Safeguarded ordering}\label{sec:s-safeguard}
