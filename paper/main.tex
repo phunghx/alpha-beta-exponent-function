@@ -1,22 +1,23 @@
 %=======================================================================
-%  The Alpha-Beta Exponent as a Function of Move-Ordering Quality
+%  Alpha-Beta Pruning on Random Game Trees with Imperfect Move Ordering
 %
-%  LaTeX sources for the AIJ submission. One section per .tex file,
-%  \input below. Every figure is pure TikZ/pgfplots, generated from
-%  ../data/*.csv by ../code/make_figdata.py into figdata/.
+%  LaTeX sources for the submission to Random Structures & Algorithms
+%  (Wiley). The journal recommends, but does not require, Wiley's NJD
+%  template; this file uses the AMS class amsart and the AMS reference
+%  style amsplain (references numbered alphabetically, as the journal
+%  asks). One section per .tex file, \input below; the proofs are
+%  Appendices A-G (A_proofs.tex) and the experiments Appendix H
+%  (05_experiments.tex).
+%  Every figure is pure TikZ/pgfplots, generated from ../data/*.csv by
+%  ../code/make_figdata.py into figdata/.
 %
-%  The proofs are in supplementary.tex, a separate document; references to
-%  it (prefix S- in the source, S on the page) are read from
-%  supplementary.aux with the xr package.
-%
-%  Build:  latexmk -pdf main.tex && latexmk -pdf supplementary.tex
-%          && latexmk -g -pdf main.tex      (compile.sh does all of this)
+%  Build:  latexmk -pdf main.tex      (compile.sh builds and checks it)
 %=======================================================================
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\documentclass[11pt]{amsart}
+% The displays and tables of this paper are set for a 6.5in line.
+\usepackage[letterpaper,margin=1in]{geometry}
 
-\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amssymb,mathtools,bm}
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
@@ -28,18 +29,13 @@
 \definecolor{c5}{RGB}{230,159,0}
 \usepackage{booktabs}
 \usepackage{enumitem}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
 \usepackage{microtype}
 \setlength{\emergencystretch}{3em}
-\usepackage{xr}
-\externaldocument[S-]{supplementary}
 \usepackage[colorlinks=true,linkcolor=c1,citecolor=c3,urlcolor=c4]{hyperref}
 \usepackage{aliascnt}
 \usepackage[capitalize,noabbrev]{cleveref}
-% References to the Supplementary Material: no link, as it is a separate PDF.
-\newcommand{\supref}[1]{\cref*{S-#1}}
-\newcommand{\Supref}[1]{\Cref*{S-#1}}
+\crefname{appendix}{Appendix}{Appendices}
+\Crefname{appendix}{Appendix}{Appendices}
 
 % One number sequence for all theorem-like items. Each environment gets an
 % alias of the theorem counter (aliascnt), so that cleveref names it by its
@@ -54,13 +50,15 @@
 \sharedtheorem{proposition}{Proposition}{Propositions}
 \sharedtheorem{corollary}{Corollary}{Corollaries}
 \sharedtheorem{conjecture}{Conjecture}{Conjectures}
-\sharedtheorem{claim}{Claim}{Claims}
 \sharedtheorem{observation}{Observation}{Observations}
 \theoremstyle{definition}
 \sharedtheorem{definition}{Definition}{Definitions}
-\sharedtheorem{assumption}{Assumption}{Assumptions}
 \theoremstyle{remark}
 \sharedtheorem{remark}{Remark}{Remarks}
+% In the appendices the items are numbered A.1, A.2, ..., B.1, ...: the
+% counter restarts in each appendix, and every alias takes the new format
+% (also for hyperref's anchors); cleveref calls the sections appendices.
+\newcommand{\appendixtheorems}{\crefalias{section}{appendix}\counterwithin*{theorem}{section}\renewcommand{\thetheorem}{\Alph{section}.\arabic{theorem}}\renewcommand{\theHtheorem}{\Alph{section}.\arabic{theorem}}\aliascntresetthe{lemma}\expandafter\def\csname theHlemma\endcsname{\Alph{section}.\arabic{theorem}}\aliascntresetthe{proposition}\expandafter\def\csname theHproposition\endcsname{\Alph{section}.\arabic{theorem}}\aliascntresetthe{corollary}\expandafter\def\csname theHcorollary\endcsname{\Alph{section}.\arabic{theorem}}\aliascntresetthe{conjecture}\expandafter\def\csname theHconjecture\endcsname{\Alph{section}.\arabic{theorem}}\aliascntresetthe{observation}\expandafter\def\csname theHobservation\endcsname{\Alph{section}.\arabic{theorem}}\aliascntresetthe{definition}\expandafter\def\csname theHdefinition\endcsname{\Alph{section}.\arabic{theorem}}\aliascntresetthe{remark}\expandafter\def\csname theHremark\endcsname{\Alph{section}.\arabic{theorem}}}
 
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prob}{\mathbb{P}}
@@ -71,73 +69,67 @@
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\defeq}{\vcentcolon=}
 \newcommand{\km}{\mathrm{km}}
-\newcommand{\hstar}{h^{*}}
-\newcommand{\Astar}{A^{*}}
 
-\title{The Alpha-Beta Exponent as a Function of Move-Ordering Quality}
-\author{Huynh Xuan Phung\thanks{Corresponding author.}\\
-  Ho Chi Minh City University of Technology and Engineering,\\
-  Vo Van Ngan Street, Thu Duc City, Ho Chi Minh City, Vietnam\\
-  \texttt{phunghx@hcmute.edu.vn}}
-% Address: the author decided on 2026-12-11 to give the street without a
-% number and without a postal code. Order (Pearl D3, 2026-12-10):
-% institution, street, city, country.
-\date{}
+% compile.sh reads this line from main.log to size the separate figures.
+\AtBeginDocument{\typeout{P46-TEXTWIDTH=\the\textwidth}}
 
 \begin{document}
-\maketitle
+
+\title[Alpha-beta pruning with imperfect move ordering]{Alpha-Beta Pruning
+on Random Game Trees with Imperfect Move Ordering}
+
+\author{Huynh Xuan Phung}
+% Address: the author decided on 2026-12-11 to give the street without a
+% number and without a postal code.
+\address{Ho Chi Minh City University of Technology and Engineering,
+Vo Van Ngan Street, Thu Duc City, Ho Chi Minh City, Vietnam}
+\email{phunghx@hcmute.edu.vn}
+
+\subjclass[2020]{Primary 68W40; Secondary 68T20, 60C05, 68Q87}
+% The journal asks for 3 to 5 keywords.
+\keywords{alpha-beta pruning, random game trees, average-case analysis,
+Mallows permutations, branching factor}
 
 \begin{abstract}
 \input{abstract}
 \end{abstract}
 
-\vspace{1em}
-\noindent\textbf{Keywords:}
-game tree search; alpha-beta pruning; minimax; move ordering;
-heuristic search; Mallows model; asymptotic analysis
+\maketitle
 
 \input{01_introduction}
 \input{02_related}
 \input{03_preliminaries}
 \input{04_results}
-\input{05_experiments}
 \input{06_discussion}
 \input{07_conclusion}
 
-\section*{Declaration of competing interest}
-The author declares that he has no known competing financial interests or
-personal relationships that could have appeared to influence the work
-reported in this paper.
+\subsection*{Acknowledgements}
+This research did not receive any specific grant from funding agencies in
+the public, commercial, or not-for-profit sectors.
 
-\section*{Data availability}
+\subsection*{Conflict of interest}
+The author declares no conflict of interest.
+
+\subsection*{Data availability}
 The experimental data of this paper, and the Python code that produced
 them, are available at
 \url{https://github.com/phunghx/alpha-beta-exponent-function.git}
 (data/ and code/) and are deposited at
 \url{https://doi.org/10.5281/zenodo.25074750}.
 
-\section*{Funding}
-This research did not receive any specific grant from funding agencies in
-the public, commercial, or not-for-profit sectors.
-
-\section*{CRediT authorship contribution statement}
-Huynh Xuan Phung: Conceptualization, Data curation, Formal analysis,
-Investigation, Methodology, Software, Validation, Visualization, Writing
--- original draft, Writing -- review and editing.
-
-\section*{Declaration of generative AI and AI-assisted technologies in the
-manuscript preparation process}
+\subsection*{Use of generative AI}
 During the preparation of this work the author used generative AI
-tools to draft and revise the prose, to check English usage against
-dictionary evidence, to verify that cited works exist and support the
-claims made of them, and to produce two simulated referee reports.
-All mathematical content, experiments and data, and the verification of
+tools (Claude Opus 5.5) to draft and revise the prose. All mathematical content, experiments and data, and the verification of
 every theorem and citation, were performed and independently verified by
 the author, who reviewed and edited all tool output and takes full
 responsibility for the content of the published article.
 
-\bibliographystyle{plainnat}
-\bibliography{references}
+\appendix
+\appendixtheorems
+\input{A_proofs}
+\input{05_experiments}
 
+\bibliographystyle{amsplain}
+\bibliography{references}
 
 \end{document}

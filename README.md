@@ -1,7 +1,7 @@
-# The Alpha-Beta Exponent as a Function of Move-Ordering Quality
+# Alpha-Beta Pruning on Random Game Trees with Imperfect Move Ordering
 
-Experimental data and code for the paper *"The Alpha-Beta Exponent as a
-Function of Move-Ordering Quality"* (Artificial Intelligence).
+Experimental data and code for the paper *"Alpha-Beta Pruning on Random
+Game Trees with Imperfect Move Ordering"*.
 
 The paper parameterises the move order in alpha-beta search on the uniform
 `b`-ary game tree and shows how the asymptotic leaf-count exponent depends
@@ -12,9 +12,9 @@ the question left open in the 1982 note on the alpha-beta branching factor.
 ## Layout
 
 ```
-paper/    LaTeX sources (main.tex, sections, appendix, references.bib,
-          highlights.tex), figdata/*.tex (TikZ figures generated from the
-          data), and the compiled main.pdf
+paper/    LaTeX sources (main.tex, sections, the appendices A_proofs.tex
+          and 05_experiments.tex, references.bib), figdata/*.tex (TikZ
+          figures generated from the data), and the compiled main.pdf
 data/     canonical experiment CSVs (E1, E1x, E2, E3, E4, E4d, E5), the
           per-machine halves used to build the merged E1/E2 files
           (e1_host02.csv, e2_host02.csv, host01/), and per-experiment
@@ -37,7 +37,7 @@ python3 run_experiments.py --help
 ```
 
 The full experimental grids are expensive (the largest tree has about 134
-million nodes); the paper, Section 5, describes the grids, the pre-registered
+million nodes); the paper, Appendix H, describes the grids, the pre-registered
 criteria and the base seed. All random streams derive from the base seed
 4600000 (see the `csvlog.seed` column in the CSV headers). The TikZ figures
 in `paper/figdata` are generated from `data/` by `make_figdata.py` and are

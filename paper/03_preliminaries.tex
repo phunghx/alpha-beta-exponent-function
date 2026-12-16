@@ -58,7 +58,7 @@ re-prove.
     positive root of $x^b+x-1=0$~\cite{pearl1982,pearl1980,baudet1978};
     numerically $R_2=1.6180$, $R_3=2.1479$, $R_4=2.6297$.
 \end{itemize}
-\paragraph{Ordering models.}
+\paragraph{Ordering models}
 Write the child values of a MAX node as $V_1,\dots,V_b$ (a MIN node is
 symmetric, by negation).
 The order is a permutation of the children, examined left to right.
@@ -83,8 +83,9 @@ The order is a permutation of the children, examined left to right.
     perfect (best-first) ranking and $d$ is a position-weighted permutation
     distance with $d=0$ iff $\pi=\pi_0$ and $0<d\le 1$ otherwise
     (the prefix-overlap variant used in the experiments; the choice of $d$
-    affects the interpolation shape but never the endpoints; the strict
-    monotonicity in $\theta$ remains \Cref{conj:mono}).
+    affects the interpolation shape but never the endpoints;
+    monotonicity in $\theta$ is \Cref{thm:binary} for $b=2$ and
+    \Cref{conj:mono} for $b\ge3$).
     $\theta=0$ is the uniform distribution over all $b!$ orders and
     $\theta\to\infty$ concentrates on $\pi_0$~\cite{mallows1957}.
     The distance is computed from the positions of the children in the
@@ -103,21 +104,57 @@ The order is a permutation of the children, examined left to right.
     The per-node policy is thus the mixture
     $\varepsilon\cdot\mathrm{random} + p(1-\varepsilon)\cdot\mathrm{worst}
     + (1-p)(1-\varepsilon)\cdot\mathrm{perfect}$.
+  \item \emph{Two-order model} $\mathrm{two}(q)$, for $b=2$: at each
+    node, independently, the order is best-first with probability $q$ and
+    worst-first otherwise.
+    A binary node has only these two orders, so $q=1$ is the perfect
+    order and $q=\tfrac12$ the random one, and the $b=2$ Mallows and
+    safeguarded models are two-order models (\Cref{cor:b2},
+    \Cref{thm:safeguard}).
+    We also allow a separate probability $q_v$ at each node $v$.
 \end{itemize}
 
-\paragraph{Sibling spread.}
+The absolute-noise model perturbs the order on the value scale: the
+noise has a fixed size, whatever the values.
+The Mallows, safeguarded and two-order models perturb it on the rank
+scale: the law of the order depends on the values only through their ranks.
+All three belong to one class.
+
+\begin{definition}[Contaminated best-first orders]\label{def:contam}
+For $\eta\in[0,1]$, let $\mathcal{C}_b(\eta)$ be the class of ordering
+models under which, at every node and conditionally on all leaf values
+and on the orders at all other nodes, the order is best-first with
+probability at least $1-\eta$.
+\end{definition}
+
+Nothing is assumed about the order that is used otherwise: it may depend
+on the values, and it may be chosen by an adversary.
+Equivalently, the conditional law of the order at each node has the form
+$(1-\eta)\,\delta_{\pi_0}+\eta\,Q$, where $\delta_{\pi_0}$ is the point
+mass at the best-first order and $Q$ is an arbitrary law on the $b!$
+orders: $\mathcal{C}_b(\eta)$ is the contamination neighbourhood of the
+best-first order with contamination rate $\eta$, in the sense of Huber's
+gross-error model of robust statistics~\cite{huber1964}.
+The classes increase with $\eta$; $\mathcal{C}_b(0)$ is the perfect
+order and $\mathcal{C}_b(1)$ contains every model.
+The Mallows model belongs to $\mathcal{C}_b(\eta)$ with
+$\eta=1-1/Z_b(\theta)$, the safeguarded model with
+$\eta=1-(1-\varepsilon)(1-p)-\varepsilon/b!$, and the two-order model
+with $\eta=1-q$.
+
+\paragraph{Sibling spread}
 For a level at height $h$, let $S_h$ be the standard deviation of the node
 values over all nodes of that level (the sibling spread at height $h$).
 Under the model of \Cref{def:model}, $S_h$ is deterministic in $b$ and $h$ up
 to sampling and decays geometrically in $h$:
 $S_h\le C_b\,\lambda_b^{\,h}$ for a rate $\lambda_b\in(0,1)$ depending only
-on $b$ (\Supref{lem:spread}), with the matching lower bound for $h$ large
+on $b$ (\Cref{lem:spread}), with the matching lower bound for $h$ large
 (used in \Cref{thm:crossover}).
 
-\paragraph{Finite-depth correction.}
+\paragraph{Finite-depth correction}
 The per-depth exponent $N_d^{1/d}$ is biased upward at finite depth; the
 correction applied before any endpoint claim was fixed before the runs and
 is described in \Cref{sec:exp-setup}.
 
-With the tree, the cost, the exponent and the four ordering models fixed,
+With the tree, the cost, the exponent and the ordering models fixed,
 \Cref{sec:results} states what each model does to the exponent.

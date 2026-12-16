@@ -1,79 +1,92 @@
 \section{Introduction}\label{sec:intro}
 
-Move ordering decides what alpha-beta pruning costs, and the theory of
-that cost is known at exactly two points.
+What alpha-beta pruning skips depends on the order in which it examines
+the moves at each node, and that order is a guess.
+A game-playing program ranks the moves by a heuristic, built from domain
+knowledge, move-history tables or a learned model, before it knows their
+values, so the ranking is an imperfect guess at which move is best.
+Under the classical random model of a game tree, the expected cost of the
+search is known when the guess is always right and when it is worthless.
 With the best child examined first at every node, the search expands the
 minimal tree of Knuth and Moore~\cite{knuth1975}, and the number of
-examined leaves grows like $b^{d/2}$, so the exponent---the per-ply growth
+leaves read grows like $b^{d/2}$, so the exponent---the per-ply growth
 factor of the expected leaf count---is $\sqrt{b}$.
 With the children examined in a uniformly random order, the exponent is the
 random-ordering branching factor $R_b$ of Pearl~\cite{pearl1982} and
 Baudet~\cite{baudet1978}, where $R_b=\xi_b/(1-\xi_b)$ and $\xi_b$ is the
 positive root of $x^b+x-1=0$.
 
-Every practical move-ordering heuristic, whether it is built from domain
-knowledge, move-history tables or a learned model, lies strictly between
-these two points, yet the exponent there has no theory: the interval was
-named as an open problem by Marsland and Campbell in
-1982~\cite{marsland1982}, and to our knowledge it has not been closed
-since.
+Every practical heuristic lies strictly between these two points, yet the
+exponent there has no theory: the question was posed as an open problem
+by Marsland and Campbell in 1982~\cite{marsland1982}, and to our
+knowledge it has not been answered since.
+We recast it as a question in the average-case analysis of a deterministic
+algorithm: when the order at each node is drawn from a law that is
+neither perfect nor uniform, how does the exponent depend on that law?
 
 Two obstacles stand in the way.
-The first is that ``in between'' is ambiguous.
-The quality of an ordering can be measured on an \emph{absolute} value scale,
-by adding fixed-scale noise to the child values, or on a \emph{rank} scale, by
-perturbing the ranks of the children.
-The two measures behave differently, and the natural absolute measure turns
-out to be asymptotically worthless: a fixed absolute noise is swamped by the
-shrinking spread of sibling subtree values, so the effective ordering is
-asymptotically uniform and the exponent collapses to $R_b$.
-A rank-based measure does move the exponent: an ordering that is nearly
-perfect on the rank scale gives an exponent near $\sqrt b$.
+The first is that imperfect ordering has two natural scales.
+The order can be perturbed on an \emph{absolute} value scale, as when the
+moves are ranked by their values plus noise of a fixed size, or on a
+\emph{rank} scale, as when the ranking itself is perturbed.
+The two behave differently, and the absolute scale turns out to carry no
+asymptotic information: noise of a fixed size swamps the shrinking spread
+of sibling subtree values, so the effective order is asymptotically
+uniform and the exponent is $R_b$.
+On the rank scale the exponent does respond: an order that is nearly
+best-first gives an exponent near $\sqrt b$, and it does so robustly,
+whatever happens when the order is not best-first.
 
 The second obstacle is technical.
-The standard analysis bakes a uniform random ordering into the model, so the
+The standard analysis builds a uniform random ordering into the model, so the
 children that are actually searched are exchangeable with a random child.
 Under a biased order this exchangeability fails: the searched children are
 value-biased, and Pearl's decomposition must be redone rather than cited, with
 the bias carried explicitly.
 
-To learn how the alpha-beta exponent depends on the quality of the move
-ordering, we make the ordering a parameter of the model and analyse the
-resulting search on the uniform $b$-ary game tree with independent and
-identically distributed (iid) continuous leaf values---the same model in which both endpoints were derived.
-We prove a finite-depth crossover theorem for absolute-scale noise, bounds
-for a Mallows rank-ordering model that settle both of its ends, and a
-consistency/robustness frontier for alpha-beta under possibly adversarial
-ordering advice; each is compared with simulations whose success criteria
-were fixed before the runs.
+We make the ordering a parameter of the uniform $b$-ary game tree with
+independent and identically distributed (iid) continuous leaf
+values---the model in which both endpoints were derived---and analyse the
+search under each kind of imperfect ordering.
+Each result is compared with simulations whose success criteria were
+fixed before the runs.
 
-\paragraph{Contributions.}
+\paragraph{Contributions}
 \begin{itemize}
-  \item A finite-depth \emph{crossover theorem} (\Cref{thm:crossover}): under
-    absolute-scale ordering noise the sibling value spread decays geometrically
+  \item A finite-depth \emph{crossover theorem} for absolute-scale noise
+    (\Cref{thm:crossover}): the sibling value spread decays geometrically
     with height, the crossover to random ordering occurs at a height
-    $h_\sigma=\Theta(\log(1/\sigma))$ independent of the tree depth, and the
-    expected leaf count is that of random ordering on the top $d-h_\sigma-O(1)$
-    plies, up to a factor that depends on $\sigma$ but not on $d$; the
-    exponent is $R_b$ for every
-    $\sigma>0$ (for $2\le b\le460$; at most $R_b$ for every $b$).
-  \item \emph{Mallows bounds} (\Cref{thm:mallows}): under a
-    Mallows-$\theta$ rank-ordering model the exponent is at least $\sqrt b$,
-    equals $R_b$ at $\theta=0$, tends to $\sqrt b$ as $\theta\to\infty$
-    at an explicit exponential rate, and lies below $R_b$ beyond an explicit
-    threshold; the tool is a three-role recursion for near-best-first
-    orderings (\Supref{lem:nearperfect}).
-    A $b=2$ two-permutation reduction is a corollary (\Cref{cor:b2}).
-    The full sandwich and strict monotonicity in $\theta$ are conjectured
-    (\Cref{conj:mono}).
-  \item The \emph{scale dichotomy} (\Cref{cor:dichotomy-abs}): near-perfect
-    ordering means opposite things on the two scales: on the absolute scale
-    the exponent is $R_b$ however small the noise, whereas on the rank scale
-    it tends to $\sqrt b$, so the map from absolute noise to exponent is
-    discontinuous at zero noise.
-    The strongly ordered regime that motivated the 1982 question lies in
-    the rank-scale interior, which we state as a conjecture
-    (\Cref{conj:dichotomy}).
+    $h_\sigma=\Theta(\log(1/\sigma))$ independent of the tree depth, and
+    the expected leaf count is that of random ordering on the top
+    $d-h_\sigma-O(1)$ plies, up to a factor that depends on $\sigma$ but
+    not on $d$; the exponent is $R_b$ for every $\sigma>0$ (for
+    $2\le b\le460$; at most $R_b$ for every $b$).
+  \item A \emph{contamination bound} for rank-scale errors
+    (\Cref{thm:contam}): over the whole class of orderings that are
+    best-first with probability at least $1-\eta$ at every node, with an
+    arbitrary and possibly adversarial order otherwise, the exponent is
+    at most the spectral radius $r_b(\eta)$ of an explicit $3\times3$
+    matrix, and $r_b(\eta)=\sqrt b+O(\eta)$.
+    For the Mallows ranking model it gives the exponent at both ends of
+    the parameter and an explicit rate (\Cref{thm:mallows}).
+  \item A \emph{monotonicity theorem} for binary trees
+    (\Cref{thm:binary}): when each node uses the best-first order with
+    its own probability and the worst-first order otherwise, the
+    expected leaf count is non-increasing in each of those
+    probabilities, at every depth.
+    The proof rests on a separability property of the search window
+    (\Cref{lem:leafrule}) and an exchange inequality
+    (\Cref{lem:exchange}).
+    It confines the $b=2$ Mallows exponent to $[\sqrt2,R_2]$ for every
+    parameter value, which the general bound does not.
+  \item The \emph{scale dichotomy} (\Cref{cor:dichotomy-abs}): a nearly
+    perfect order means opposite things on the two scales.
+    On the absolute scale the exponent is $R_b$ however small the noise,
+    whereas on the rank scale it tends to $\sqrt b$, so the map from
+    absolute noise to exponent is discontinuous at zero noise.
+    For $b\ge3$ the strongly ordered regime that motivated the 1982
+    question lies in the rank-scale interior, for which we state a
+    conjecture (\Cref{conj:dichotomy}).
   \item A \emph{safeguarded ordering frontier} (\Cref{thm:safeguard}): for
     alpha-beta given move-ordering advice that may be corrupted, a scheme
     that mixes the advised order with random order at rate $\varepsilon$ is
@@ -82,21 +95,25 @@ were fixed before the runs.
     exponent is the random-ordering value $R_b$ regardless of the corruption
     probability), and it degrades gracefully: the exponent tends to
     $\sqrt b$ as the mixing and corruption rates vanish.
-    For $b=2$ the frontier reduces to a single parameter, which explains
-    its measured shape, including the two pre-registered predictions it
-    does not meet.
+    For $b=2$ the frontier reduces to a single parameter and, by the
+    monotonicity theorem, it is monotone in the mixing rate, upwards or
+    downwards according to whether the advice is better or worse than
+    random order.
     This is, to our knowledge, the first algorithms-with-predictions result
     for a pruning search.
-  \item An experimental program (\Cref{sec:experiments}) of four pre-registered
-    experiments on the searchlib H2 harness, whose success criteria were
-    fixed in advance and are reported whether or not they were met, with
-    four follow-up experiments marked as not pre-registered; the data and
-    the code are public.
+  \item Numerical evidence (\Cref{sec:numerics}, with the full
+    experiments in \Cref{sec:experiments}) from four pre-registered
+    experiments, whose success criteria were fixed in advance and are
+    reported whether or not they were met, and four follow-up experiments
+    marked as not pre-registered; the data and the code are public.
 \end{itemize}
 
-\Cref{sec:related} places the work against the classical analyses and the
-algorithms-with-predictions literature, \Cref{sec:prelim} fixes the tree,
-the cost and the four ordering models, \Cref{sec:results} states the
-theorems, \Cref{sec:experiments} tests their finite-depth predictions,
-\Cref{sec:discussion} draws the consequences and states the limits, and
-\Cref{sec:conclusion} concludes; all proofs are in the Supplementary Material.
+\Cref{sec:related} places the work against the classical analyses, the
+probabilistic theory of minimax trees and the algorithms-with-predictions
+literature; \Cref{sec:prelim} fixes the tree, the cost and the ordering
+models; \Cref{sec:results} states the theorems and summarises the
+numerical evidence; \Cref{sec:discussion} draws out the implications and
+states the limits; and \Cref{sec:conclusion} concludes.
+The contamination bound is proved in the text; the other proofs are in
+Appendices~\ref{sec:s-machinery}--\ref{sec:s-safeguard}, and the
+experiments are reported in full in \Cref{sec:experiments}.

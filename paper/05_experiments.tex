@@ -1,12 +1,13 @@
-\section{Experiments}\label{sec:experiments}
+\section{Numerical experiments}\label{sec:experiments}
 
-The theorems of \Cref{sec:results} are asymptotic, and this section asks
+The theorems of \Cref{sec:results} are asymptotic, and this appendix asks
 whether their predictions can be seen at the depths a simulation reaches.
 Its answer is that the predicted mechanisms are visible at finite depth,
 but only one of the four pre-registered criteria is met in full: E3
-measures the spread decay cleanly, while the shortfalls of E1, E2 and E4
-trace to finite depth, to the correction scheme and to the $b=2$
-reduction of \Cref{thm:safeguard}, respectively.
+measures the spread decay cleanly, while the shortfalls of E1 and E2
+trace to finite depth and to the correction scheme, and that of E4 to a
+pre-registered prediction which \Cref{thm:safeguard}(iv) shows to be
+false as stated.
 Four experiments on the searchlib H2 harness were pre-registered (E1--E4):
 each success criterion was fixed before the runs and is reported whether
 or not it was met.
@@ -29,7 +30,7 @@ stream, so every point is reproducible; per-node draws are
 deterministic functions of the node position, independent of the search's
 visit order (see the correction below).
 
-\paragraph{Random-number streams: a correction.}
+\paragraph{Random-number streams: a correction}
 The ordering models draw their per-node randomness (noise values, Mallows
 samples, mixing decisions) as functions of the node's position.
 The initial runs computed these draws as CRC-32 checksums of the
@@ -58,7 +59,7 @@ The perfect and random series of E1 and E1x draw nothing from the stream,
 and the rerun reproduces their $2900$ rows exactly; E3 and E5 draw nothing
 either and are unaffected.
 
-\paragraph{Finite-depth correction.}
+\paragraph{Finite-depth correction}
 Per-depth exponents are biased upward at finite depth, so every endpoint
 claim below uses a correction fixed before the runs.
 Each model is corrected by subtracting
@@ -82,12 +83,12 @@ which is reported where it matters.
 
 The crossover theorem rests on one measurable mechanism, the geometric
 decay of the sibling spread, and predicts that absolute-scale exponents
-drift toward $R_b$ as the depth grows; E3 and E5 measure the mechanism,
+drift towards $R_b$ as the depth grows; E3 and E5 measure the mechanism,
 and E1 and E1x the drift.
 
 \subsubsection{E3: the value-spread mechanism}
 
-\paragraph{Pre-registered criterion.}
+\paragraph{Pre-registered criterion}
 The standard deviation of the level values decays geometrically with the
 height $h$ above the leaves, the rate estimated with a confidence interval.
 
@@ -115,7 +116,7 @@ fixes the depth at which a fixed absolute noise becomes comparable to the
 sibling spread, and is the mechanism that governs the E1 crossover rate.
 
 \subsubsection{E5: spread decay under branch-dependent values (follow-up, not pre-registered)}
-\Supref{lem:spread} is proved under the iid leaves of
+\Cref{lem:spread} is proved under the iid leaves of
 \Cref{def:model}; as a follow-up (not pre-registered) we stress the mechanism against
 a Newborn-type common-branch structure: each (level, branch) pair
 carries a shared offset, the offsets in total carrying $60\%$ of the
@@ -130,13 +131,13 @@ The decay is slower than the iid rates of E3 ($0.8075$, $0.7122$,
 $0.6618$) by $11\%$, $25.5\%$ and $35\%$, and is nearly independent of
 $b$: the geometric-decay mechanism survives the common-branch
 structure, while the specific iid rate $\lambda_b=\nu_b^{-1/2}$ of
-\Supref{lem:spread}, where $\nu_b$ is the slope of the two-ply map at its
+\Cref{lem:spread}, where $\nu_b$ is the slope of the two-ply map at its
 fixed point, is a property of the iid model, not of the mechanism.
 
 \subsubsection{E1: the finite-depth crossover}
 
-\paragraph{Pre-registered criterion.}
-At $\sigma=0.02$ the absolute-noise exponents rise with depth toward $R_b$
+\paragraph{Pre-registered criterion}
+At $\sigma=0.02$ the absolute-noise exponents rise with depth towards $R_b$
 while the scale-relative ones do not, the separation between the two series
 exceeding $3$ standard deviations.
 
@@ -167,11 +168,11 @@ Seeds derive from the base seed; 100 trees per point.}
 \Cref{fig:e1} and \Cref{fig:e1b} plot the raw per-depth exponents.
 After the correction of \Cref{sec:exp-setup}, at $\sigma=0.02$:
 for $b=2$ the absolute series rises from $1.3768$ ($d=12$) to $1.4354$
-($d=20$), slope $+0.00721\pm0.00014$ per ply, toward $R_2=1.6180$;
+($d=20$), slope $+0.00721\pm0.00014$ per ply, towards $R_2=1.6180$;
 the scale series moves from $1.3553$ to $1.3660$, slope
 $+0.00125\pm0.00021$.
 For $b=3$ the absolute series rises from $1.7340$ ($d=12$) to $1.8661$
-($d=18$), slope $+0.02199\pm0.00172$, toward $R_3=2.1479$; the scale
+($d=18$), slope $+0.02199\pm0.00172$, towards $R_3=2.1479$; the scale
 series moves from $1.6096$ to $1.6473$, slope $+0.00626\pm0.00096$.
 The separation between the two series exceeds $3$ combined standard
 deviations at every depth $\ge12$ and widens with depth.
@@ -204,8 +205,8 @@ verdict remains not met on that grid (\Cref{fig:e1x}).
 \input{figdata/fig_e1x}%
 \caption{E1x (exploratory, not pre-registered): the E1 series
 (\Cref{fig:e1}) extended to $d=22,24,26$ (darker), $b=2$, $\sigma=0.02$.
-The absolute series keeps rising toward $R_2$ and the scale series
-flattens toward $\sqrt2$; the separation widens monotonically.
+The absolute series keeps rising towards $R_2$ and the scale series
+flattens towards $\sqrt2$; the separation widens monotonically.
 100 trees per point; seeds derive from the base seed.}
 \label{fig:e1x}
 \end{figure}
@@ -225,8 +226,8 @@ A two-depth extrapolation can thus tell the two limits apart, since they
 differ by $0.20$, but it cannot resolve differences of a few hundredths.
 The separation exceeds $3$ combined standard errors at every E1x depth
 ($15\times$--$31\times$ the threshold) and widens monotonically.
-In short, the absolute series moves toward the random-ordering limit, as
-\Cref{thm:crossover} predicts, and the scale-relative probe toward the
+In short, the absolute series moves towards the random-ordering limit, as
+\Cref{thm:crossover} predicts, and the scale-relative probe towards the
 perfect limit, as \Cref{rem:dichotomy} anticipates.
 The dichotomy thus emerges at finite depth ($d=26$), within correction
 uncertainty, though the absolute series is not shown numerically reaching
@@ -234,17 +235,18 @@ $R_2$: full collapse would need depths beyond the memory limit ($b=2$,
 $d=26$ is the largest tree, $134$M nodes).
 
 On the absolute scale the mechanism is thus measured cleanly, on iid and
-on branch-dependent values, and the predicted drift toward $R_b$ is under
+on branch-dependent values, and the predicted drift towards $R_b$ is under
 way but incomplete at the largest depth the memory allows ($d=26$ at
 $b=2$).
 
 \subsection{The Mallows model: E2}\label{sec:exp-mallows}
 
 E2 tests the descent of the Mallows exponent from $R_b$ at $\theta=0$
-toward $\sqrt b$ as $\theta$ grows (\Cref{thm:mallows}) and the
-monotonicity that \Cref{conj:mono} conjectures.
+towards $\sqrt b$ as $\theta$ grows (\Cref{thm:mallows}) and the
+monotonicity that \Cref{thm:binary} proves for $b=2$ and
+\Cref{conj:mono} conjectures for $b\ge3$.
 
-\paragraph{Pre-registered criterion.}
+\paragraph{Pre-registered criterion}
 The exponent is monotone in $\theta$, and the endpoints are within $2\%$ of
 $\sqrt b$ and $R_b$ after the finite-depth correction.
 
@@ -254,7 +256,7 @@ $\sqrt b$ and $R_b$ after the finite-depth correction.
 \caption{E2: the corrected Mallows exponent against $\theta$
 ($0$ = uniform, large = perfect) for $b=2,3,4$ (depth $14$, 100 trees per
 point), with the limits $R_b$ (dashed) and $\sqrt b$ (dotted) per $b$.
-Each curve descends from $R_b$ toward $\sqrt b$; at $b=2,3$ the last
+Each curve descends from $R_b$ towards $\sqrt b$; at $b=2,3$ the last
 point lies above the one before it because the $\theta=32$ point is
 corrected with the exact perfect-ordering bias (see the text).
 Seeds derive from the base seed.}
@@ -306,13 +308,14 @@ it approaches the perfect endpoint.
 \subsection{The safeguarded frontier: E4, E4d and E4e}\label{sec:exp-safe}
 
 \Cref{thm:safeguard} proves the two ends of the frontier and, at $b=2$,
-reduces its interior to the one-parameter curve $\rho_2(q)$; E4 tests the
+reduces its interior to a one-parameter curve $\rho_2(q)$ that is
+monotone in $q$; E4 tests the
 pre-registered shape predictions, E4d repeats the grid at larger depths,
 and E4e measures the reduction node by node.
 
 \subsubsection{E4: the safeguarded ordering frontier}
 
-\paragraph{Pre-registered criterion.}
+\paragraph{Pre-registered criterion}
 The measured frontier $R(\varepsilon,p)$ matches the predicted
 consistency/robustness curve: (P1) consistency $R(0,0)=\sqrt b$; (P2)
 nullification $R(1,p)=R_b$ for every $p$; (P3) monotone non-decreasing in
@@ -366,8 +369,8 @@ more than its proportional share.
 The one-sided guarantees (P1, P2) hold; the two shape predictions (P3,
 P4) do not.
 
-\paragraph{The $b=2$ reduction.}
-\Cref{thm:safeguard}(iv) explains both failures.
+\paragraph{The $b=2$ reduction}
+\Cref{thm:safeguard}(iv) accounts for both failures.
 At $b=2$ the frontier is the single curve $\rho_2(q)$ evaluated at
 $q=\varepsilon/2+(1-\varepsilon)(1-p)$, so every $(\varepsilon,p)$ cell
 must lie on it.
@@ -377,11 +380,14 @@ ordering, are homogeneous (Cochran's $Q=1.83$ on $9$ degrees of freedom,
 $p$-value $0.99$); the pairs of cells that share another value of $q$ agree within
 $2.06$ combined standard errors; and the exponent averaged over the cells
 at each $q$ decreases strictly over the seventeen distinct values of $q$,
-from $1.9305$ at $q=0$ to $1.4766$ at $q=1$, as \Cref{conj:mono} predicts
-for $b=2$.
+from $1.9305$ at $q=0$ to $1.4766$ at $q=1$, in agreement with
+\Cref{thm:binary}, by which the expected leaf count is non-increasing in
+$q$ at every depth.
 P3 fails for $p>\tfrac12$ because there $q$ \emph{increases} with
-$\varepsilon$, from $1-p<\tfrac12$ toward $\tfrac12$; P4 fails at $p=0$
-because $\rho_2$ is concave in $q$ near $q=1$ at this depth.
+$\varepsilon$, from $1-p<\tfrac12$ towards $\tfrac12$, so the frontier
+must fall: the prediction, not the measurement, was wrong.
+P4 fails at $p=0$ because $\rho_2$ is concave in $q$ near $q=1$ at this
+depth.
 Neither failure is an anomaly of the search, and the interior dip of
 the initial runs was the stream artefact described in \Cref{sec:exp-setup}.
 
@@ -507,14 +513,17 @@ the crossover, and E5 shows that the decay survives branch-dependent
 values.
 E1 is not met on the pre-registered grid---its absolute and separation
 clauses hold and its scale clause fails---while the exploratory E1x
-extrapolates the absolute series toward $R_2$ and the scale series to
+extrapolates the absolute series towards $R_2$ and the scale series to
 $\sqrt2$.
 E2 meets its endpoint criterion for every $b$ and its monotonicity
 criterion for $b=4$; under one consistent correction monotonicity holds
 for all three $b$.
 E4's one-sided guarantees (P1, P2) hold in the runs with the corrected
-stream and its shape predictions (P3, P4) do not, for the reasons the
-$b=2$ reduction of \Cref{thm:safeguard} gives; the frontier collapses
+stream and its shape predictions (P3, P4) do not: by
+\Cref{thm:safeguard}(iv) the frontier must fall with the mixing rate
+when the advice is worse than random order, so P3 could not have been
+met, and P4 fails where the one-parameter curve is concave; the frontier
+collapses
 onto one curve in $q$ at depths $16$, $20$ and $24$ (E4d), the per-node
 reproduction behind that curve is a smooth function of $q$ alone, and the
 dip of the initial runs is explained by their non-monotone effective $q$

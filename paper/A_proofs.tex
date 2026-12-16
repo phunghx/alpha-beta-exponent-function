@@ -1,102 +1,26 @@
 %=======================================================================
-%  Supplementary Material for
-%  "The Alpha-Beta Exponent as a Function of Move-Ordering Quality"
-%
-%  The proofs of the results stated in main.tex. Numbers with the prefix S
-%  belong to this document; references to the main paper (prefix M- in the
-%  source) are read from main.aux with the xr package, so main.tex is
-%  compiled first. compile.sh runs the whole sequence.
-%
-%  Build:  latexmk -pdf main.tex && latexmk -pdf supplementary.tex
-%          && latexmk -g -pdf main.tex
+%  Appendices -- proofs.  Machinery (window monotonicity, rank
+%  invariance, the certificate bound, the position-value correlation
+%  lemma, the leaf rule and separability), the exponent bounds, the
+%  one-sided SCOUT comparison, the finite-depth crossover (spread decay,
+%  tails, near-uniformity, frontier comparison), the Mallows bounds, the
+%  binary case (four monotonicity properties, exchange inequality) and
+%  the safeguarded frontier.  The contamination theorem is proved in
+%  Section 4.
 %=======================================================================
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-
-\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage{xcolor}
-\definecolor{c1}{RGB}{31,119,180}
-\definecolor{c2}{RGB}{214,39,40}
-\definecolor{c3}{RGB}{44,160,44}
-\definecolor{c4}{RGB}{148,103,189}
-\definecolor{c5}{RGB}{230,159,0}
-\usepackage{booktabs}
-\usepackage{enumitem}
-\usepackage{microtype}
-\setlength{\emergencystretch}{3em}
-\usepackage{xr}
-\externaldocument[M-]{main}
-\usepackage[colorlinks=true,linkcolor=c1,citecolor=c3,urlcolor=c4]{hyperref}
-\usepackage{aliascnt}
-\usepackage[capitalize,noabbrev]{cleveref}
-
-% One number sequence for all theorem-like items. Each environment gets an
-% alias of the theorem counter (aliascnt), so that cleveref names it by its
-% own type: with a plainly shared counter, cleveref 0.21 under the 2024-11
-% LaTeX kernel labels every item "Theorem".
-\theoremstyle{plain}
-\newtheorem{theorem}{Theorem}
-% S numbering, set before the aliases below copy \thetheorem.
-\renewcommand{\thetheorem}{S\arabic{theorem}}
-\crefname{theorem}{Theorem}{Theorems}
-% (one line: compile.sh copies \newcommand lines into the figure preambles)
-\newcommand{\sharedtheorem}[3]{\newaliascnt{#1}{theorem}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}\crefname{#1}{#2}{#3}\Crefname{#1}{#2}{#3}}
-\sharedtheorem{lemma}{Lemma}{Lemmas}
-\sharedtheorem{proposition}{Proposition}{Propositions}
-\sharedtheorem{corollary}{Corollary}{Corollaries}
-\sharedtheorem{conjecture}{Conjecture}{Conjectures}
-\sharedtheorem{claim}{Claim}{Claims}
-\sharedtheorem{observation}{Observation}{Observations}
-\theoremstyle{definition}
-\sharedtheorem{definition}{Definition}{Definitions}
-\sharedtheorem{assumption}{Assumption}{Assumptions}
-\theoremstyle{remark}
-\sharedtheorem{remark}{Remark}{Remarks}
-
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\Prob}{\mathbb{P}}
-\newcommand{\Var}{\mathrm{Var}}
-\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
-\newcommand{\Law}{\mathcal{L}}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\N}{\mathbb{N}}
-\newcommand{\defeq}{\vcentcolon=}
-\newcommand{\km}{\mathrm{km}}
-\newcommand{\hstar}{h^{*}}
-\newcommand{\Astar}{A^{*}}
-
-\renewcommand{\thesection}{S\arabic{section}}
-\renewcommand{\theequation}{S\arabic{equation}}
-
-\title{Supplementary Material for\\ ``The Alpha-Beta Exponent as a
-  Function of Move-Ordering Quality''}
-\author{Huynh Xuan Phung\\
-  Ho Chi Minh City University of Technology and Engineering,\\
-  Vo Van Ngan Street, Thu Duc City, Ho Chi Minh City, Vietnam\\
-  \texttt{phunghx@hcmute.edu.vn}}
-\date{}
-
-\begin{document}
-\maketitle
-
-This supplement contains the proofs of the results stated in the main
-paper.
-Numbers with the prefix S (Lemma~S1, equation~(S1), Section~S1) refer to
-this supplement; numbers without it refer to the main paper.
-We collect the machinery first and then prove the results in the order of \Cref*{M-sec:results}.
-Throughout, the tree is the uniform $b$-ary tree of \Cref*{M-def:model} with
-iid continuous leaves, the search is depth-first alpha-beta with the
-window discipline of \Cref*{M-def:cost}, and the ordering model $\mathcal{M}$
-is any of perfect, random, $\mathrm{abs}(\sigma)$, $\mathrm{scale}(\sigma)$,
-$\mathrm{mallows}(\theta)$ or $\mathrm{safe}(\varepsilon,p)$.
-A node is \emph{searched} when the recursion reaches it; its
-\emph{children are examined in its order}, and the running window is
-updated as in \Cref*{M-def:cost}.
-
 \section{Machinery}\label{sec:s-machinery}
 
-\paragraph{Window monotonicity.}
+The appendices prove the results of \Cref{sec:results} in the order
+stated, after the machinery they share.
+Throughout, the tree is the uniform $b$-ary tree of \Cref{def:model} with
+iid continuous leaves, the search is depth-first alpha-beta with the
+window discipline of \Cref{def:cost}, and the ordering model
+$\mathcal{M}$ is any of the models of \Cref{sec:prelim}.
+A node is \emph{searched} when the recursion reaches it; its
+\emph{children are examined in its order}, and the running window is
+updated as in \Cref{def:cost}.
+
+\paragraph{Window monotonicity}
 The first fact is that a windowed search is monotone in its window: a
 narrower window never reads more leaves.
 
@@ -108,24 +32,13 @@ If $[a,b)\subseteq[a',b')$ then $L_v(a,b)\le L_v(a',b')$.
 \end{lemma}
 
 \begin{proof}
-The answer of the windowed search of $v$ with window $[a,b)$ is one of
-fail-low ($V(v)\le a$), the exact value $V(v)\in(a,b)$, or fail-high
-($V(v)\ge b)$; call it $f_{a,b}(v)$.
-The search is a correct depth-first procedure: it stops exactly when the
-answer $f_{a,b}(v)$ is determined by the leaves it has read, and the leaves
-are read in the order fixed by the tree and the ordering rule.
-If $[a,b)\subseteq[a',b')$ then $f_{a,b}$ refines $f_{a',b'}$: every answer
-of $f_{a,b}$ determines a unique answer of $f_{a',b'}$ (fail-low stays
-fail-low since $a\le a'$; an exact value stays exact with the same value
-since $(a,b)\subseteq(a',b')$; fail-high stays fail-high since $b\ge b'$).
-Hence, on any fixed set of leaf values, the wide answer $f_{a',b'}(v)$
-becomes determined no earlier than the narrow answer $f_{a,b}(v)$.
-Inducting on $h$ and applying the same argument to the child searches
-(which are run on the same tree and ordering, with the child windows of the
-narrow search contained in those of the wide search because the narrow
-running bound dominates the wide one at a MAX node, symmetrically at a MIN
-node, and the narrow cut-off bar is no higher), the narrow search reads no
-more leaves at $v$ than the wide search does.
+By \Cref{lem:leafrule}(i) below, whose proof does not use this lemma, a
+leaf $\ell$ of the subtree of $v$ is read by the windowed search with
+window $[a,b)$ if and only if $\max(a,A_\ell)<\min(b,B_\ell)$, where the
+bounds $A_\ell$ and $B_\ell$ depend on the tree and the ordering rule
+but not on the window.
+If $[a,b)\subseteq[a',b')$, then $a'\le a$ and $b\le b'$, so every leaf
+that satisfies the condition for $[a,b)$ satisfies it for $[a',b')$.
 \end{proof}
 
 A direct corollary is that a \emph{test}---the boolean search that decides
@@ -141,7 +54,7 @@ of $u$ depends on the subtree only through $V(u)$.
 Second, whether $u$ is reached, and its window, are decided before any
 leaf of its subtree is read.
 
-\paragraph{Rank invariance and the certificate bound.}
+\paragraph{Rank invariance and the certificate bound}
 Call an ordering model \emph{rank-based} if the order at every node is a
 function of the ranks of the children's values and of randomness that is
 independent of the tree.
@@ -186,7 +99,7 @@ side.
 This is the counting of Knuth and Moore~\cite{knuth1975}.
 \end{proof}
 
-\paragraph{Obligation 1: the position-value correlation lemma.}
+\paragraph{The position-value correlation lemma}
 Under a biased order the children that are actually examined are
 value-biased, so their subtree costs are not the unconditional average.
 The classical decomposition must be redone with the bias carried
@@ -218,9 +131,11 @@ The MIN case is symmetric.
 By the correctness of alpha-beta, the search of $v$ examines exactly the
 children $c_1,\dots,c_K$ in order, and the window given to $c_i$ is
 $[A_{i-1},b)$.
-The return of the windowed search of $c_i$ with window $[A_{i-1},b)$ is
-$A_{i-1}$ on fail-low ($V_i\le A_{i-1}$) and $V_i$ otherwise, so in all
-cases $A_i=\max(A_{i-1},\min(V_i,b))$; the scan length $K$ is the first
+Clamped to its window, the return of the windowed search of $c_i$ with
+window $[A_{i-1},b)$ is $A_{i-1}$ on fail-low ($V_i\le A_{i-1}$), $V_i$ on
+an exact value and $b$ on fail-high ($V_i\ge b$), and the parent uses the
+return only through that clamp; so in all cases
+$A_i=\max(A_{i-1},\min(V_i,b))$; the scan length $K$ is the first
 index at which a child returns fail-high (so $V_i\ge b$) or $b$.
 Thus $(A_0,\dots,A_K,K)$ is a deterministic function of
 $(V_1,\dots,V_b,\pi)$.
@@ -260,7 +175,96 @@ expected cost of the zero-width test of such a node at threshold $\tau$.
 The running values $v_i$ are again a deterministic function of
 $(V_1,\dots,V_b)$, and the subtrees are independent given their values.
 
-\paragraph{Obligation 3: exponent bounds and existence.}
+\paragraph{The leaf rule and separability}
+The window discipline has a closed form at the leaves, which we use for
+the binary case (\Cref{sec:s-binary}) and which gives \Cref{lem:mono}
+again.
+Fix the leaf values and the order at every node, a node $v$ and a leaf
+$\ell$ of its subtree.
+Call a node $s$ an \emph{earlier sibling on the path to $\ell$} if its
+parent $u$ lies on the path from $v$ to the parent of $\ell$ and $s$ is
+examined, in the order at $u$, before the child of $u$ that lies on the
+path.
+Let $A_\ell$ be the largest value $V(s)$ of an earlier sibling on the
+path whose parent is a MAX node, and $B_\ell$ the smallest value of one
+whose parent is a MIN node, with $A_\ell=-\infty$ and $B_\ell=+\infty$
+when there is none.
+Both depend on the leaf values and the orders, and not on the window.
+
+\begin{lemma}[Leaf rule and separability]\label{lem:leafrule}
+Fix the leaf values and the orders, a node $v$ and bounds
+$-\infty\le\alpha<\beta\le\infty$, and let $L_v(\alpha,\beta)$ be the
+number of leaves read by the windowed search of $v$ with window
+$[\alpha,\beta)$.
+\begin{enumerate}[label=(\roman*)]
+  \item The search reads a leaf $\ell$ of the subtree of $v$ if and only
+    if $\max(\alpha,A_\ell)<\min(\beta,B_\ell)$.
+  \item The two bounds prune disjoint sets of leaves:
+    \begin{equation}\label{eq:separable}
+      L_v(\alpha,\beta)=L_v(-\infty,\infty)
+      -\#\{\ell:A_\ell<B_\ell\le\alpha\}
+      -\#\{\ell:\beta\le A_\ell<B_\ell\}.
+    \end{equation}
+    Consequently
+    $L_v(\alpha,\beta)=L_v(\alpha,\infty)+L_v(-\infty,\beta)-L_v(-\infty,\infty)$,
+    $L_v(\beta',\beta)\ge L_v(\alpha,\beta)-L_v(\alpha,\beta')$
+    whenever $\alpha<\beta'<\beta$, and
+    $L_v(\alpha,\alpha')\ge L_v(\alpha,\beta)-L_v(\alpha',\beta)$
+    whenever $\alpha<\alpha'<\beta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)}
+Follow the search down the path from $v$ to $\ell$; it carries a window
+$[\alpha_u,\beta_u)$ at each node $u$ of the path, starting from
+$[\alpha,\beta)$ at $v$.
+At a MAX node $u$ the children are examined in order, and by
+\Cref{lem:local} the running lower bound after a child $s$ has been
+examined is the larger of the previous bound and $\min(V(s),\beta_u)$;
+the examination stops as soon as that bound reaches $\beta_u$.
+So the child of $u$ on the path is examined if and only if
+$\max(\alpha_u,\max_sV(s))<\beta_u$, the inner maximum being over the
+earlier siblings at $u$, and its window is then
+$[\max(\alpha_u,\max_sV(s)),\beta_u)$.
+A MIN node is symmetric, with the upper bound and the minimum.
+By induction along the path, the window that reaches $\ell$ is
+$[\max(\alpha,A_\ell),\min(\beta,B_\ell))$.
+The bounds only tighten along the path, so every window on the path is
+non-empty, and $\ell$ is read, exactly when this last one is.
+
+\emph{(ii)}
+By (i) with the full window, $\ell$ is counted in $L_v(-\infty,\infty)$
+if and only if $A_\ell<B_\ell$.
+Such a leaf is not read with the window $[\alpha,\beta)$ if and only if
+$B_\ell\le\alpha$ or $\beta\le A_\ell$, and the two cannot both hold,
+because $\alpha<\beta$ and $A_\ell<B_\ell$; this is
+\Cref{eq:separable}.
+Applying it also to the windows $[\alpha,\infty)$ and $(-\infty,\beta)$
+gives the second identity.
+Finally, for $\alpha<\beta'<\beta$, \Cref{eq:separable} gives
+$L_v(\alpha,\beta)-L_v(\alpha,\beta')
+=\#\{\ell:\beta'\le A_\ell<\beta,\ A_\ell<B_\ell\}$, and every such leaf
+has $\max(\beta',A_\ell)=A_\ell<\min(\beta,B_\ell)$, so by (i) it is
+read with the window $[\beta',\beta)$.
+Symmetrically, for $\alpha<\alpha'<\beta$,
+$L_v(\alpha,\beta)-L_v(\alpha',\beta)
+=\#\{\ell:\alpha<B_\ell\le\alpha',\ A_\ell<B_\ell\}$, and every such leaf
+has $\max(\alpha,A_\ell)<B_\ell=\min(\alpha',B_\ell)$, so it is read with
+the window $[\alpha,\alpha')$.
+The rule of (i) is unchanged when every value and every bound is
+replaced by its negative and the roles of $A$ and $B$, and of $\alpha$
+and $\beta$, are exchanged.
+\end{proof}
+
+The same rule describes the window that reaches an internal node $u$ of
+the subtree of $v$: with $A_u$ and $B_u$ defined as for a leaf, from the
+earlier siblings on the path from $v$ to $u$, the search reaches $u$ if
+and only if $\max(\alpha,A_u)<\min(\beta,B_u)$, and it then searches $u$
+with the window $[\max(\alpha,A_u),\min(\beta,B_u))$; this is the
+induction in the proof of (i), stopped at $u$.
+
+\paragraph{Exponent bounds and existence}
 The exponent is bracketed for every model by the certificate bound and
 the trivial bound.
 
@@ -279,7 +283,7 @@ No search reads more than all $b^d$ leaves.
 Since $\km(b,d)\ge b^{d/2}$, taking $d$-th roots gives the bounds.
 \end{proof}
 
-\paragraph{Why existence is not proved in general.}
+\paragraph{Why existence is not proved in general}
 A submultiplicativity argument suggests itself: split the search of
 $T_{b,d+d'}$ at height $d'$, bound the cost of every reached height-$d'$
 node by the full-window cost of its subtree, and apply Fekete's lemma.
@@ -290,7 +294,7 @@ sample and their expected cost need not be $a_{d'}$.
 We therefore prove existence only where we identify the limit: perfect
 ordering ($\sqrt b$, \cite{knuth1975}), random ordering ($R_b$,
 \cite{pearl1982}), and $\mathrm{abs}(\sigma)$ ($R_b$, for
-$2\le b\le460$, \Cref*{M-thm:crossover}).
+$2\le b\le460$, \Cref{thm:crossover}).
 For $\mathrm{mallows}(\theta)$ and $\mathrm{safe}(\varepsilon,p)$ our
 bounds are stated for $\underline{\rho}_b$ and $\overline{\rho}_b$
 separately.
@@ -298,7 +302,7 @@ The comparison of \Cref{lem:frontier} below avoids the selection bias by
 keeping the orders above the split uniform, so that whether a node is
 reached is independent of its subtree.
 
-\paragraph{The per-tree exponent.}
+\paragraph{The per-tree exponent}
 The experiments report the per-tree exponent $N_d^{1/d}$.
 Two facts relate it to $(\E N_d)^{1/d}$.
 By Jensen's inequality ($x\mapsto x^{1/d}$ is concave),
@@ -308,17 +312,17 @@ $\Prob\bigl(N_d^{1/d}\ge t\,(\E N_d)^{1/d}\bigr)\le t^{-d}$.
 So the per-tree exponent exceeds the expected-count exponent only with
 exponentially small probability; that the two have the same limit is not
 proved here, and the random-ordering control of
-\Cref*{M-sec:experiments} measures the combined finite-depth bias of the
+\Cref{sec:experiments} measures the combined finite-depth bias of the
 estimator.
 
 \section{Exponent bounds and existence}\label{sec:s-bounds}
 
-\begin{proof}[Proof of \Cref*{M-thm:limit}]
+\begin{proof}[Proof of \Cref{thm:limit}]
 The bounds are \Cref{lem:branch}.
 The limit exists and equals $\sqrt b$ under perfect ordering, because
 $\E N_d=\km(b,d)$~\cite{knuth1975}; it exists and equals $R_b$ under
 random ordering~\cite{pearl1982}; and it exists and equals $R_b$ under
-$\mathrm{abs}(\sigma)$ for $2\le b\le460$ by \Cref*{M-thm:crossover}(c).
+$\mathrm{abs}(\sigma)$ for $2\le b\le460$ by \Cref{thm:crossover}(c).
 Leaf-law invariance for rank-based models is \Cref{lem:rankinv}.
 The statements on the per-tree exponent are the two inequalities of the
 preceding paragraph.
@@ -332,7 +336,7 @@ a leaf-by-leaf minimax evaluation---and each further child is first
 subjected to a boolean \emph{TEST} (a zero-width window at the running
 value) and is evaluated in full only if the test passes.
 Here we compare SCOUT with full alpha-beta; every theorem of
-\Cref*{M-sec:results} is proved for full alpha-beta directly.
+\Cref{sec:results} is proved for full alpha-beta directly.
 
 \begin{proposition}[SCOUT and full alpha-beta]\label{thm:scout}
 For every ordering model, the SCOUT/TEST search described above
@@ -358,7 +362,7 @@ Fix the tree and the orders at every node.
 At a node $v$ of height $h$, SCOUT evaluates its first child in full, and
 each later child $c$ is tested (a zero-width window) and evaluated in
 full if the test passes; the full evaluation is the full-window
-alpha-beta search of the child (\Cref*{M-sec:prelim}).
+alpha-beta search of the child (\Cref{sec:prelim}).
 Write $\mathrm{Full}(c)$ for the number of leaves read by the full-window
 alpha-beta search of the subtree of $c$.
 By \Cref{lem:mono}, a test of $c$ reads at most $\mathrm{Full}(c)$
@@ -394,7 +398,7 @@ The mechanism of the crossover is the geometric decay of the sibling
 spread.
 
 \begin{observation}[Level values are root values of fresh trees]\label{obs:level}
-Under \Cref*{M-def:model}, the value of a node of height $h$ is distributed
+Under \Cref{def:model}, the value of a node of height $h$ is distributed
 as the root value of a fresh $b$-ary tree of height $h$ with the same
 parity convention (the leaves of the subtree are a disjoint set of iid
 leaves), and the values of all nodes of a fixed level are mutually
@@ -416,7 +420,7 @@ paragraph.
 \end{observation}
 
 \begin{lemma}[Sibling spread decays geometrically]\label{lem:spread}
-Under \Cref*{M-def:model}, $S_h\le C_b\,\lambda_b^{\,h}$ for constants
+Under \Cref{def:model}, $S_h\le C_b\,\lambda_b^{\,h}$ for constants
 $C_b>0$ and $\lambda_b\in(0,1)$, both depending only on $b$.
 \end{lemma}
 
@@ -436,7 +440,7 @@ The CDF of the level value at height $2k$ is therefore $f_b^{\,k}$
 (the $k$-fold iterate).
 The function $f_b$ has a unique fixed point $q_b\in(0,1)$ and
 $\nu_b:=f_b'(q_b)$ satisfies $\nu_b\in(1,b^2)$~\cite[Lemma~2]{akn2005}.
-The tree of \Cref*{M-def:model} is the tree model of
+The tree of \Cref{def:model} is the tree model of
 Ali Khan, Devroye and Neininger~\cite{akn2005}, whose Theorem~1 states
 that, with $n=b^{2k}$ and $\alpha=\log\nu_b/\log(b^2)$,
 $n^{\alpha}\bigl(F_V(W_n)-q_b\bigr)$ converges in distribution to a
@@ -460,7 +464,7 @@ near $1$ it is $\approx\varepsilon^{b}-\varepsilon/b<0$.
 Hence $f_b(x)<x$ on $(0,q_b)$ and $f_b(x)>x$ on $(q_b,1)$; the inverse
 then satisfies $g_b(u)>u$ for $u<q_b$ (else
 $u=f_b(g_b(u))\le f_b(u)<u$) and $g_b(u)<u$ for $u>q_b$, so the
-iterates of $g_b$ starting below $q_b$ increase monotonically toward
+iterates of $g_b$ starting below $q_b$ increase monotonically towards
 $q_b$ without overshooting it.
 Write $Y_k\defeq\nu_b^{\,k}(W_{b^{2k}}-q_b)$.
 As displayed above, $Y_k\xrightarrow{d}\mathcal{W}_b$; it remains to
@@ -634,7 +638,7 @@ two-ply operator $f_b(x)=(1-(1-x)^b)^b$ at its fixed point
 $q_b\in(0,1)$.
 Numerically $\lambda_2=0.8090$, $\lambda_3=0.7160$ and
 $\lambda_4=0.6574$.
-The per-ply rates measured in \Cref*{M-sec:experiments} (E3), $0.8075$,
+The per-ply rates measured in \Cref{sec:experiments} (E3), $0.8075$,
 $0.7122$ and $0.6618$, agree with these within $0.7\%$; the agreement
 is confirmation of the mechanism, not part of the bound.
 \end{remark}
@@ -937,7 +941,7 @@ As $T_{m,2}\le T_{m,r}$, summing over $i$ and $c$,
 Summing over $j$ gives \Cref{eq:frontier}.
 \end{proof}
 
-\begin{proof}[Proof of \Cref*{M-thm:crossover}]
+\begin{proof}[Proof of \Cref{thm:crossover}]
 Fix $b$ and $\sigma>0$, and write $a_h^\sigma$, $a_h^U$ for the expected
 full-window costs under $\mathrm{abs}(\sigma)$ and under random ordering;
 $\E N_d=a_d^\sigma$ since the root is searched in the full window.
@@ -1058,7 +1062,7 @@ for every $n$, and \Cref{eq:split} with $n=d-H_\sigma$ gives
   \ \le\ \E N_d\ \le\ \tfrac32\,b^{H_\sigma}\,a^{U}_{d-H_\sigma}
   \qquad(d\ge H_\sigma),
 \]
-which is the rate in \Cref*{M-thm:crossover}(c).
+which is the rate in \Cref{thm:crossover}(c).
 As $H_\sigma$ does not depend on $d$ and $(a^{U}_n)^{1/n}\to R_b$, taking
 $d$-th roots gives $\rho_b(\mathrm{abs}(\sigma))=R_b$, the limit existing.
 The hypothesis $\lambda_bR_b<\sqrt b$ was checked for every integer
@@ -1069,113 +1073,20 @@ It enters only through the comparison $U_{n-j}\le U_n(\sqrt b)^{1-j}$,
 which uses the worst-case certificate bound for windowed searches; a
 sharper lower bound on the windowed random-ordering cost would remove it.
 
-The two regimes are compared at finite depth in \Cref*{M-sec:experiments}
+The two regimes are compared at finite depth in \Cref{sec:experiments}
 (E1, E1x).
 The discontinuity of $\sigma\mapsto\rho_b(\mathrm{abs}(\sigma))$ at
-$\sigma=0$ is \Cref*{M-cor:dichotomy-abs}.
+$\sigma=0$ is \Cref{cor:dichotomy-abs}.
 \end{proof}
 
-\section{Near-best-first orderings: the Mallows and safeguarded bounds}\label{sec:s-nearbest}
+\section{The Mallows bounds}\label{sec:s-nearbest}
 
-The Mallows and safeguarded models choose the best-first order at every
-node with a probability that does not depend on the values.
-The following lemma turns that probability into an upper bound on the
-exponent.
+The Mallows model chooses the best-first order at every node with a
+probability that does not depend on the values, so it belongs to a
+contamination class, and \Cref{thm:contam} turns that probability into
+an upper bound on the exponent.
 
-\begin{lemma}[Near-best-first orderings]\label{lem:nearperfect}
-Let $\mathcal{M}$ be an ordering model under which, at every node and
-conditionally on all leaf values and on the orders at all other nodes,
-the order is best-first with probability at least $1-\eta$.
-Then, for every $d\ge0$,
-\begin{equation}\label{eq:rolebound}
-  \E N_d\ \le\ e_1^{\top}M_b(\eta)^{d}\,\mathbf{1},
-  \qquad
-  M_b(\eta)\defeq
-  \begin{pmatrix}
-    1+\eta(b-1) & b-1+\eta & 0\\
-    \eta(b-1) & \eta(b-1) & 1\\
-    0 & b & 0
-  \end{pmatrix},
-\end{equation}
-with $e_1=(1,0,0)^{\top}$ and $\mathbf{1}=(1,1,1)^{\top}$, so
-$\overline{\rho}_b(\mathcal{M})\le r_b(\eta)$, the spectral radius of
-$M_b(\eta)$.
-The function $r_b$ is continuous and nondecreasing on $[0,1]$, strictly
-increasing on $(0,1]$, with $r_b(0)=\sqrt b$ and
-$r_b(\eta)=\sqrt b+O(\eta)$ as $\eta\to0$.
-\end{lemma}
-
-\begin{proof}
-\emph{Roles.}
-A node $v$ searched with window $[\alpha,\beta)$ has one of three roles:
-\emph{exact} (E) if $\alpha<V(v)<\beta$; \emph{cut} (C) if its own player
-can refute the window ($V(v)\ge\beta$ at a MAX node, $V(v)\le\alpha$ at a
-MIN node); \emph{all} (A) otherwise ($V(v)\le\alpha$ at a MAX node,
-$V(v)\ge\beta$ at a MIN node).
-Ties have probability zero, and we take all leaf values distinct and the
-window bounds different from the values in the subtree.
-For a role $\varrho$ and a height $h$ let $X^{\varrho}_h$ be the supremum,
-over all trees of height $h$ with distinct leaf values and over all
-windows for which the root has role $\varrho$, of the expected number of
-leaves read, the expectation being over the orders only.
-Then $X^{\varrho}_0=1$ for every role, and $\E N_d\le X^{\mathrm{E}}_d$
-because the root, searched with the full window, has role E.
-
-\emph{The recursion.}
-Take a MAX node (MIN is symmetric) and read off the roles of its
-examined children from the window rule of \Cref{lem:local}.
-\begin{itemize}
-  \item \emph{Role A} ($V(v)\le\alpha$): every child has value at most
-    $\alpha$, the running bound stays $\alpha$, no child fails high, and
-    every child is a MIN node whose value is at most its lower bound,
-    hence of role C.
-    All $b$ children are examined in every order:
-    $X^{\mathrm{A}}_h\le b\,X^{\mathrm{C}}_{h-1}$.
-  \item \emph{Role C} ($V(v)\ge\beta$): under the best-first order the
-    first child has value $V(v)\ge\beta$; it is a MIN node at or above
-    its upper bound, hence of role A, and its return ends the search of
-    $v$.
-    Under any other order, the children examined before the first child
-    with value at least $\beta$ have role E or C, and that child has role
-    A.
-    So
-    $X^{\mathrm{C}}_h\le X^{\mathrm{A}}_{h-1}
-    +\eta(b-1)\bigl(X^{\mathrm{E}}_{h-1}+X^{\mathrm{C}}_{h-1}\bigr)$.
-  \item \emph{Role E} ($\alpha<V(v)<\beta$): under the best-first order
-    the first child has the exact value $V(v)$ (role E) and the other
-    $b-1$ children then fall below the running bound $V(v)$ (role C);
-    under any order every child has role E or C.
-    So
-    $X^{\mathrm{E}}_h\le(1-\eta)\bigl(X^{\mathrm{E}}_{h-1}+(b-1)X^{\mathrm{C}}_{h-1}\bigr)
-    +\eta\,b\bigl(X^{\mathrm{E}}_{h-1}+X^{\mathrm{C}}_{h-1}\bigr)$.
-\end{itemize}
-In each case the bound under a non-best-first order dominates the bound
-under the best-first order, so a probability of at least $1-\eta$ for the
-best-first order suffices; the orders inside the children's subtrees are
-handled by the suprema, since conditionally on the tree they are
-independent of the order at $v$.
-Collecting the coefficients, $x_h\le M_b(\eta)\,x_{h-1}$ entrywise for
-$x_h\defeq(X^{\mathrm{E}}_h,X^{\mathrm{C}}_h,X^{\mathrm{A}}_h)^{\top}$, and
-since $M_b(\eta)$ has nonnegative entries, $x_d\le M_b(\eta)^{d}x_0$ with
-$x_0=\mathbf{1}$, which is \Cref{eq:rolebound}.
-Gelfand's formula then gives $\overline{\rho}_b(\mathcal{M})\le r_b(\eta)$.
-
-\emph{The spectral radius.}
-$M_b(0)$ is block upper-triangular with diagonal blocks $(1)$ and
-$\bigl(\begin{smallmatrix}0&1\\ b&0\end{smallmatrix}\bigr)$, so its
-eigenvalues are $1$ and $\pm\sqrt b$ and $r_b(0)=\sqrt b$ (checked
-symbolically).
-The entries of $M_b(\eta)$ are nondecreasing in $\eta$, so $r_b$ is
-nondecreasing (the spectral radius is monotone on nonnegative matrices),
-and for $\eta>0$ the matrix is irreducible, so $r_b$ is strictly
-increasing on $(0,1]$.
-The eigenvalues depend continuously on the entries, and $\sqrt b$ is a
-simple root of the characteristic polynomial of $M_b(0)$, so by the
-implicit function theorem $r_b$ is differentiable at $0$ and
-$r_b(\eta)=\sqrt b+O(\eta)$.
-\end{proof}
-
-\begin{proof}[Proof of \Cref*{M-thm:mallows}]
+\begin{proof}[Proof of \Cref{thm:mallows}]
 \emph{(i)}
 The lower bound is \Cref{lem:branch}.
 The Mallows weight of the best-first order is
@@ -1184,8 +1095,8 @@ $Z_b(\theta)=\sum_{\pi}e^{-\theta d(\pi,\pi_0)}$; the distance is defined
 through the positions of the children in the best-first ranking, so
 $Z_b(\theta)$ does not depend on the values, and the orders at different
 nodes are drawn independently.
-\Cref{lem:nearperfect} applies with $\eta=\eta_b(\theta)=1-1/Z_b(\theta)$.
-The role recursion of \Cref{lem:nearperfect} needs only this marginal
+\Cref{thm:contam} applies with $\eta=\eta_b(\theta)=1-1/Z_b(\theta)$.
+The role recursion of \Cref{thm:contam} needs only this marginal
 probability of the best-first order; no coupling of the Mallows draw with
 a uniform draw is used, and none is needed.
 
@@ -1196,7 +1107,7 @@ $R_b$~\cite{pearl1982}.
 
 \emph{(iii)}
 $\eta_b(\theta)\to0$ as $\theta\to\infty$, since $d(\pi,\pi_0)>0$ for the
-finitely many $\pi\ne\pi_0$; with (i) and \Cref{lem:nearperfect},
+finitely many $\pi\ne\pi_0$; with (i) and \Cref{thm:contam},
 $\sqrt b\le\underline{\rho}_b(\theta)\le\overline{\rho}_b(\theta)
 \le r_b(\eta_b(\theta))\to\sqrt b$.
 Moreover $\eta_b(\theta)\le(b!-1)e^{-\theta d_{\min,b}}$, where
@@ -1226,23 +1137,22 @@ the prefix-overlap variant, gives $\theta^*_3\approx13.14$ and
 $\theta^*_4\approx29.11$; the thresholds grow with $b$ because
 $d_{\min,b}=1/(b(b-1))$ is small.
 
-The comparison with the uniform order for $0<\theta\le\theta^*_b$ is not
-proved.
-The natural route compares the cost of a node under the Mallows order
-with its cost under the uniform order, with the same model below; it
-needs the per-node cost to decrease when a higher-valued child is moved
-earlier.
-Moving it earlier tightens the window of the child it overtakes but
-loosens its own, and whether the net effect is a saving depends on how
-the deep cut-off savings of a subtree vary with its value, which we
-cannot control.
-This is why the interior is stated as \Cref*{M-conj:mono}.
+For $b=2$ the comparison with the uniform order on
+$0<\theta\le\theta^*_2$ is \Cref{thm:binary}.
+For $b\ge3$ it is not proved.
+The route of \Cref{sec:s-binary} compares the cost of a node under two
+orders that differ by one exchange of adjacent children, with the same
+model below; for $b=2$ the four properties of \Cref{lem:four} control
+that comparison, and for $b\ge3$ a child that is neither first nor last
+is searched with a window that depends on several siblings, for which we
+have no analogue of those properties.
+This is why the interior is stated as \Cref{conj:mono} for $b\ge3$.
 \end{proof}
 
-\begin{proof}[Proof of \Cref*{M-cor:b2}]
+\begin{proof}[Proof of \Cref{cor:b2}]
 For $b=2$ there are exactly two orders, the perfect (best-first) order
 $\pi_0$ and the worst order $\pi_1$ (its reverse).
-With the prefix-overlap distance $d$ of \Cref*{M-sec:prelim},
+With the prefix-overlap distance $d$ of \Cref{sec:prelim},
 $d(\pi_0,\pi_0)=0$ and $d(\pi_1,\pi_0)=1/2$: the two orders disagree at the
 first position (the full unit contribution there) and agree at the second
 (the two sets of top-two children coincide, giving no contribution), and the
@@ -1256,13 +1166,383 @@ order with probability $q(\theta)$ and the worst order otherwise.
 The endpoints are the closed forms $R_2=\varphi=(1+\sqrt5)/2$ (since
 $\xi_2=1/\varphi$ is the positive root of $x^2+x-1=0$ and
 $R_2=\xi_2/(1-\xi_2)=\varphi$) and $\sqrt2$.
-The intermediate exponent $\rho_2(\theta)$ is a function of $q(\theta)$,
-measured in \Cref*{M-sec:experiments}; we do not claim a closed form for it.
+The intermediate exponent is a function of $q(\theta)$, for which we
+do not claim a closed form.
+Since $q(\theta)$ increases from $\tfrac12$ to $1$ as $\theta$ runs
+over $[0,\infty)$, \Cref{thm:binary} shows that
+$\overline{\rho}_2(\theta)$ and $\underline{\rho}_2(\theta)$ are
+non-increasing in $\theta$ and lie in $[\sqrt2,R_2]$.
 \end{proof}
+
+\section{Binary trees: the monotonicity theorem}\label{sec:s-binary}
+
+Throughout this appendix $b=2$, and every internal node $v$ uses the
+best-first order with probability $q_v$ and the worst-first order
+otherwise, independently of the other nodes and of the leaf values.
+Windows are written $[\alpha,\beta)$ with
+$-\infty\le\alpha<\beta\le\infty$, and $x\vee y$ denotes $\max(x,y)$.
+The model is rank-based, so by \Cref{lem:rankinv} we may, and do, take
+the leaf law to have a continuous and strictly increasing distribution
+function on $\R$; the value of every node then has a continuous
+distribution function $G$ with $0<G<1$ on $\R$.
+
+\paragraph{Conditioned subtrees}
+For a node $v$ and a real $y$ we define a law $\Prob^v_y$ of the subtree
+of $v$, by recursion on the height.
+A leaf has the value $y$.
+If $v$ is a MAX node whose children have the value distribution function
+$G$, then one child, chosen uniformly at random, receives the value $y$
+and the other a value $M$ drawn from $G$ conditioned on $(-\infty,y)$;
+given the two values, the subtrees of the children are drawn
+independently from their own laws; and the order at $v$ is drawn as in
+the model.
+A MIN node is treated symmetrically, with $M$ drawn from $G$ conditioned
+on $(y,\infty)$.
+Of two independent values with the continuous distribution function $G$,
+each is the larger with probability $\tfrac12$, and given that the
+larger equals $y$ the smaller has the law $G$ conditioned on
+$(-\infty,y)$; so $(\Prob^v_y)_{y\in\R}$ is a version of the law of the
+subtree of $v$ given $V(v)=y$.
+Let
+\[
+  c_v(y;\alpha,\beta)\defeq\E^v_y\bigl[L_v(\alpha,\beta)\bigr]
+\]
+be the expected number of leaves read by the windowed search of $v$ with
+window $[\alpha,\beta)$ when $V(v)=y$.
+\Cref{lem:leafrule}(ii) and \Cref{lem:mono} hold for every realisation,
+so for every node $v$, every real $y$ and all bounds:
+\begin{align}
+  &c_v(y;\alpha,\beta)=c_v(y;\alpha,\infty)+c_v(y;-\infty,\beta)
+    -c_v(y;-\infty,\infty),\label{eq:S}\\
+  &c_v(y;\alpha,\beta)\ \text{is non-increasing in $\alpha$ and
+    non-decreasing in $\beta$},\label{eq:W}\\
+  &c_v(y;\beta',\beta)\ \ge\ c_v(y;\alpha,\beta)-c_v(y;\alpha,\beta')
+    \qquad(\alpha<\beta'<\beta),\label{eq:R}\\
+  &c_v(y;\alpha,\alpha')\ \ge\ c_v(y;\alpha,\beta)-c_v(y;\alpha',\beta)
+    \qquad(\alpha<\alpha'<\beta).\label{eq:Rmirror}
+\end{align}
+
+\begin{lemma}[Four monotonicity properties]\label{lem:four}
+For every node $v$, of either type, and all bounds:
+\begin{enumerate}[label=\textup{(P\arabic*)}]
+  \item for $\beta'<\beta$, the map
+    $y\mapsto c_v(y;-\infty,\beta)-c_v(y;-\infty,\beta')$ is
+    non-decreasing on $(-\infty,\beta']$;
+  \item for $\alpha<\alpha'$, the map
+    $y\mapsto c_v(y;\alpha,\infty)-c_v(y;\alpha',\infty)$ is
+    non-increasing on $[\alpha',\infty)$;
+  \item for $\alpha<\beta$, the map $y\mapsto c_v(y;\alpha,\beta)$ is
+    non-decreasing on $(-\infty,\alpha]$;
+  \item for $\alpha<\beta$, the map $y\mapsto c_v(y;\alpha,\beta)$ is
+    non-increasing on $[\beta,\infty)$.
+\end{enumerate}
+\end{lemma}
+
+In words: tightening a bound saves more leaves the closer the value of
+the node lies to that bound, on the inner side (P1, P2), and a node whose
+value lies outside its window is cheaper to refute the further outside
+it lies (P3, P4).
+
+\begin{proof}
+By induction on the height of $v$.
+At height $0$ the node is a leaf and $c_v\equiv1$.
+Let $v$ have height $h\ge1$ and suppose that the four properties hold for
+its two children $c_1,c_2$.
+Consider the reflection $y\mapsto-y$ of all values.
+It exchanges MAX and MIN nodes and keeps the best-first and the
+worst-first orders.
+A search with lower bound $\alpha$ and upper bound $\beta$ fails low when
+$V\le\alpha$ and high when $V\ge\beta$, both closed conditions, and by
+the symmetry noted at the end of the proof of \Cref{lem:leafrule} the
+reflected tree, searched with
+lower bound $-\beta$ and upper bound $-\alpha$, reads exactly the same
+leaves.
+So the reflection maps the cost functions of a node onto those of the
+mirrored node, exchanges (P1) with (P2), (P3) with (P4) and
+\Cref{eq:R} with \Cref{eq:Rmirror}, and keeps \Cref{eq:S} and
+\Cref{eq:W}.
+Since all of these hold for the children, it suffices to treat a MAX
+node $v$.
+
+Let $G$ be the common distribution function of $V(c_1)$ and $V(c_2)$,
+put $\kappa\defeq\tfrac12(c_{c_1}+c_{c_2})$, and for a real $x$ and a
+function $f$ write
+$\E_xf\defeq G(x)^{-1}\int_{(-\infty,x)}f\,\mathrm{d}G$, the mean of
+$f(M)$ when $M$ has the law $G$ conditioned on $(-\infty,x)$.
+The function $\kappa$ inherits \Cref{eq:S,eq:W,eq:R} and (P1)--(P4),
+which are preserved by averaging.
+Under $\Prob^v_x$ call \emph{top} the child with value $x$, and let $M$
+be the value of the other child.
+By \Cref{lem:leafrule}(i), the search of $v$ with window
+$[\alpha,\beta)$ reads
+$L_{\mathrm{top}}(\alpha,\beta)
++\ind{x<\beta}\,L_{\mathrm{other}}(\alpha\vee x,\beta)$ leaves when the
+order at $v$ is best-first, and
+$L_{\mathrm{other}}(\alpha,\beta)
++\ind{M<\beta}\,L_{\mathrm{top}}(\alpha\vee M,\beta)$ when it is
+worst-first.
+The top child is $c_1$ or $c_2$ with probability $\tfrac12$ each,
+independently of $M$, so $c_v=q_v\,c^{\mathrm b}+(1-q_v)\,c^{\mathrm w}$
+with
+\begin{align}
+  c^{\mathrm b}(x;\alpha,\beta)
+  &=\kappa(x;\alpha,\beta)
+    +\ind{x<\beta}\,\E_x\bigl[\kappa(M;\alpha\vee x,\beta)\bigr],
+    \label{eq:cb}\\
+  c^{\mathrm w}(x;\alpha,\beta)
+  &=\E_x\bigl[\kappa(M;\alpha,\beta)
+    +\ind{M<\beta}\,\kappa(x;\alpha\vee M,\beta)\bigr],\label{eq:cw}
+\end{align}
+and it is enough to prove each property for $c^{\mathrm b}$ and for
+$c^{\mathrm w}$.
+We use two elementary facts about $\E_x$, both read off from the
+identity
+$\E_{x'}f'=\frac{G(x)}{G(x')}\,\E_xf'
++\bigl(1-\frac{G(x)}{G(x')}\bigr)\,\E\bigl[f'(M)\mid x\le M<x'\bigr]$
+for $x<x'$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $f$ is non-decreasing on $(-\infty,\gamma]$, then
+    $x\mapsto\E_xf$ is non-decreasing on $(-\infty,\gamma]$.
+  \item If $x<x'$, $f'\le f$ on $(-\infty,x)$ and $f'\le\E_xf$ on
+    $[x,x')$, then $\E_{x'}f'\le\E_xf$.
+\end{enumerate}
+
+\emph{(P3).}
+Let $x\le\alpha<\beta$.
+Then $x<\beta$ and $M<x\le\alpha$, so both \Cref{eq:cb} and
+\Cref{eq:cw} reduce to
+$\kappa(x;\alpha,\beta)+\E_x[\kappa(M;\alpha,\beta)]$, which is
+non-decreasing in $x$ on $(-\infty,\alpha]$ by (P3) for $\kappa$ and
+fact~(a).
+
+\emph{(P1).}
+Let $\beta'<\beta$ and
+$\delta(y)\defeq\kappa(y;-\infty,\beta)-\kappa(y;-\infty,\beta')$.
+By \Cref{eq:S}, $\delta(y)=\kappa(y;\alpha,\beta)-\kappa(y;\alpha,\beta')$
+for every $\alpha<\beta'$, and by (P1) for $\kappa$, $\delta$ is
+non-decreasing on $(-\infty,\beta']$.
+For $x<\beta'$, \Cref{eq:cb} gives
+$c^{\mathrm b}(x;-\infty,\beta)-c^{\mathrm b}(x;-\infty,\beta')
+=\delta(x)+\E_x[\kappa(M;x,\beta)-\kappa(M;x,\beta')]
+=\delta(x)+\E_x\delta$, and at $x=\beta'$ it gives
+$\delta(\beta')+\E_{\beta'}[\kappa(M;\beta',\beta)]
+\ge\delta(\beta')+\E_{\beta'}\delta$ by \Cref{eq:R}.
+For $x\le\beta'$ we have $M<x\le\beta'<\beta$, and \Cref{eq:cw} gives
+$c^{\mathrm w}(x;-\infty,\beta)-c^{\mathrm w}(x;-\infty,\beta')
+=\E_x[\delta(M)+\kappa(x;M,\beta)-\kappa(x;M,\beta')]
+=\E_x\delta+\delta(x)$.
+The map $x\mapsto\delta(x)+\E_x\delta$ is non-decreasing on
+$(-\infty,\beta']$ by fact~(a), which proves (P1) for both.
+
+\emph{(P2).}
+Let $\alpha<\alpha'$ and
+$\lambda(y)\defeq\kappa(y;\alpha,\infty)-\kappa(y;\alpha',\infty)$, which
+is non-negative by \Cref{eq:W} and non-increasing on $[\alpha',\infty)$
+by (P2) for $\kappa$.
+For $x\ge\alpha'$ we have $\alpha\vee x=\alpha'\vee x=x$, so
+\Cref{eq:cb} gives
+$c^{\mathrm b}(x;\alpha,\infty)-c^{\mathrm b}(x;\alpha',\infty)
+=\lambda(x)$, and (P2) holds for $c^{\mathrm b}$.
+\Cref{eq:cw} gives
+$c^{\mathrm w}(x;\alpha,\infty)-c^{\mathrm w}(x;\alpha',\infty)=\E_xr_x$
+with
+$r_x(m)\defeq\lambda(m)+\kappa(x;\alpha\vee m,\infty)
+-\kappa(x;\alpha'\vee m,\infty)$, that is,
+\[
+  r_x(m)
+  =\begin{cases}
+     \lambda(m), & m\ge\alpha',\\
+     \lambda(m)+\kappa(x;m,\infty)-\kappa(x;\alpha',\infty),
+       & \alpha<m<\alpha',\\
+     \lambda(m)+\lambda(x), & m\le\alpha.
+   \end{cases}
+\]
+Let $\alpha'\le x<x'$; we apply fact~(b) with $f=r_x$ and $f'=r_{x'}$.
+First, $r_{x'}(m)\le r_x(m)$ for $m<x$: the two are equal when
+$m\ge\alpha'$, and otherwise they differ by the values at $x'$ and at
+$x$ of $y\mapsto\kappa(y;\alpha\vee m,\infty)-\kappa(y;\alpha',\infty)$,
+which is non-increasing on $[\alpha',\infty)$ by (P2) for $\kappa$.
+Second, for $m\in[x,x')$ we have $r_{x'}(m)=\lambda(m)\le\lambda(x)$,
+and it remains to show that $\lambda(x)\le r_x(m)$ for every $m<x$, so
+that $\lambda(x)\le\E_xr_x$.
+For $\alpha'\le m<x$ this is (P2) for $\kappa$, and for $m\le\alpha$ it
+is $\lambda(m)\ge0$.
+For $\alpha<m<\alpha'$ it reads
+$\kappa(x;\alpha,\infty)-\kappa(x;m,\infty)
+\le\kappa(m;\alpha,\infty)-\kappa(m;\alpha',\infty)$, and indeed
+\[
+  \kappa(x;\alpha,\infty)-\kappa(x;m,\infty)
+  \le\kappa(m;\alpha,\infty)-\kappa(m;m,\infty)
+  \le\kappa(m;\alpha,\infty)-\kappa(m;\alpha',\infty),
+\]
+the first step by (P2) for $\kappa$ with the lower bounds $\alpha<m$,
+on $[m,\infty)\ni m,x$, and the second by \Cref{eq:W}, since
+$m<\alpha'$.
+
+\emph{(P4).}
+Let $\alpha<\beta\le x$.
+Then \Cref{eq:cb} is $c^{\mathrm b}(x;\alpha,\beta)=\kappa(x;\alpha,\beta)$,
+non-increasing on $[\beta,\infty)$ by (P4) for $\kappa$.
+\Cref{eq:cw} is $c^{\mathrm w}(x;\alpha,\beta)=\E_xh_x$ with
+$h_x(m)\defeq\kappa(m;\alpha,\beta)
++\ind{m<\beta}\,\kappa(x;\alpha\vee m,\beta)$.
+Let $\beta\le x<x'$; we apply fact~(b) with $f=h_x$ and $f'=h_{x'}$.
+First, $h_{x'}\le h_x$ on $(-\infty,x)$, by (P4) for $\kappa$ with the
+window $[\alpha\vee m,\beta)$.
+Second, for $m\in[x,x')$ we have
+$h_{x'}(m)=\kappa(m;\alpha,\beta)\le\kappa(x;\alpha,\beta)$ by (P4), and
+it remains to show that $\kappa(x;\alpha,\beta)\le h_x(m)$ for every
+$m<x$.
+For $\beta\le m<x$ this is (P4) again, and for $m\le\alpha$ it holds
+because $h_x(m)=\kappa(m;\alpha,\beta)+\kappa(x;\alpha,\beta)$.
+For $\alpha<m<\beta$ it reads
+$\kappa(x;\alpha,\beta)-\kappa(x;m,\beta)\le\kappa(m;\alpha,\beta)$, and
+\begin{align*}
+  \kappa(x;\alpha,\beta)-\kappa(x;m,\beta)
+  &=\kappa(x;\alpha,\infty)-\kappa(x;m,\infty)
+  \le\kappa(m;\alpha,\infty)-\kappa(m;m,\infty)\\
+  &=\kappa(m;\alpha,\beta)-\kappa(m;m,\beta)
+  \le\kappa(m;\alpha,\beta),
+\end{align*}
+by \Cref{eq:S}, (P2) for $\kappa$ on $[m,\infty)$, and \Cref{eq:S}
+again.
+\end{proof}
+
+\begin{lemma}[Exchange inequality]\label{lem:exchange}
+Let $v$ be a MAX node with children $c_1,c_2$ and
+$\kappa=\tfrac12(c_{c_1}+c_{c_2})$.
+For all reals $y_{\mathrm{lo}}<y_{\mathrm{hi}}$ and all bounds
+$\alpha<\beta$,
+\begin{equation}\label{eq:exchange}
+  \kappa(y_{\mathrm{hi}};\alpha,\beta)
+  +\ind{y_{\mathrm{hi}}<\beta}\,
+   \kappa(y_{\mathrm{lo}};\alpha\vee y_{\mathrm{hi}},\beta)
+  \ \le\
+  \kappa(y_{\mathrm{lo}};\alpha,\beta)
+  +\ind{y_{\mathrm{lo}}<\beta}\,
+   \kappa(y_{\mathrm{hi}};\alpha\vee y_{\mathrm{lo}},\beta).
+\end{equation}
+The left-hand side is the expected number of leaves read below $v$,
+given its window $[\alpha,\beta)$ and the values
+$y_{\mathrm{lo}}<y_{\mathrm{hi}}$ of its children, when $v$ examines the
+better child first; the right-hand side is the same expectation when it
+examines the worse child first.
+For a MIN node the mirror image holds.
+\end{lemma}
+
+\begin{proof}
+Write $T_{\mathrm b}$ and $T_{\mathrm w}$ for the two sides, and use
+\Cref{lem:four} for $\kappa$.
+
+If $y_{\mathrm{hi}}\ge\beta$, then
+$T_{\mathrm b}=\kappa(y_{\mathrm{hi}};\alpha,\beta)$.
+When also $y_{\mathrm{lo}}\ge\beta$,
+$T_{\mathrm w}=\kappa(y_{\mathrm{lo}};\alpha,\beta)\ge T_{\mathrm b}$
+by (P4).
+When $y_{\mathrm{lo}}\le\alpha$,
+$T_{\mathrm w}=\kappa(y_{\mathrm{lo}};\alpha,\beta)
++\kappa(y_{\mathrm{hi}};\alpha,\beta)\ge T_{\mathrm b}$.
+When $\alpha<y_{\mathrm{lo}}<\beta$, the claim is
+$\kappa(y_{\mathrm{hi}};\alpha,\beta)
+-\kappa(y_{\mathrm{hi}};y_{\mathrm{lo}},\beta)
+\le\kappa(y_{\mathrm{lo}};\alpha,\beta)$, which is the last display of
+the proof of \Cref{lem:four} with $x=y_{\mathrm{hi}}$ and
+$m=y_{\mathrm{lo}}$.
+
+If $y_{\mathrm{hi}}<\beta$, both indicators equal $1$.
+When $y_{\mathrm{hi}}\le\alpha$ the two sides coincide.
+When $y_{\mathrm{lo}}\le\alpha<y_{\mathrm{hi}}$ the claim is
+$\kappa(y_{\mathrm{lo}};y_{\mathrm{hi}},\beta)
+\le\kappa(y_{\mathrm{lo}};\alpha,\beta)$, which is \Cref{eq:W}.
+When $\alpha<y_{\mathrm{lo}}<y_{\mathrm{hi}}<\beta$ the claim is
+$\kappa(y_{\mathrm{hi}};\alpha,\beta)
+-\kappa(y_{\mathrm{hi}};y_{\mathrm{lo}},\beta)
+\le\kappa(y_{\mathrm{lo}};\alpha,\beta)
+-\kappa(y_{\mathrm{lo}};y_{\mathrm{hi}},\beta)$; by \Cref{eq:S} the
+upper bound $\beta$ may be replaced by $\infty$ on both sides, and then
+\[
+  \kappa(y_{\mathrm{hi}};\alpha,\infty)
+  -\kappa(y_{\mathrm{hi}};y_{\mathrm{lo}},\infty)
+  \le\kappa(y_{\mathrm{lo}};\alpha,\infty)
+  -\kappa(y_{\mathrm{lo}};y_{\mathrm{lo}},\infty)
+  \le\kappa(y_{\mathrm{lo}};\alpha,\infty)
+  -\kappa(y_{\mathrm{lo}};y_{\mathrm{hi}},\infty),
+\]
+the first step by (P2) on $[y_{\mathrm{lo}},\infty)$ and the second by
+\Cref{eq:W}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:binary}]
+The coins of the nodes are independent, so $\E N_d$ is a polynomial in
+$(q_v)$ of degree one in each variable, and
+\[
+  \frac{\partial\,\E N_d}{\partial q_v}
+  =\E\bigl[N_d\mid v\text{ best-first}\bigr]
+  -\E\bigl[N_d\mid v\text{ worst-first}\bigr],
+\]
+the other nodes keeping their own probabilities.
+Fix an internal node $v$; say it is a MAX node, the MIN case being the
+mirror image.
+By \Cref{lem:leafrule}(i), whether a leaf outside the subtree of $v$ is
+read does not depend on the order at $v$: that order does not enter the
+bounds $A_\ell,B_\ell$ of such a leaf.
+Let $A_v$ and $B_v$ be the bounds of $v$ defined after
+\Cref{lem:leafrule}, from the root, with the full window.
+The leaves of the subtree of $v$ are read by the windowed search of $v$
+with the window $[A_v,B_v)$ that reaches it, if that window is
+non-empty.
+The bounds $A_v,B_v$ are functions of $V(v)$, of the subtrees that hang
+off the path from the root to $v$, and of the orders at the proper
+ancestors of $v$.
+Given the values $Y_{\mathrm{lo}}<Y_{\mathrm{hi}}$ of the two children
+of $v$, their subtrees are therefore independent of $(A_v,B_v)$, each
+with its conditioned law, and each child is the better one with
+probability $\tfrac12$.
+Hence the two sides of \Cref{eq:exchange}, evaluated at
+$(Y_{\mathrm{lo}},Y_{\mathrm{hi}};A_v,B_v)$, are the conditional
+expectations of the number of leaves read below $v$ under the two
+orders, and
+\[
+  \frac{\partial\,\E N_d}{\partial q_v}
+  =\E\Bigl[\ind{A_v<B_v}\,\bigl(T_{\mathrm b}-T_{\mathrm w}\bigr)
+   (Y_{\mathrm{lo}},Y_{\mathrm{hi}};A_v,B_v)\Bigr]\ \le\ 0
+\]
+by \Cref{lem:exchange}.
+So $\E N_d$ is non-increasing in each $q_v$, and along the diagonal
+$q_v\equiv q$ it is non-increasing in $q$.
+Taking $d$-th roots and the upper and lower limits, $\overline{\rho}_2(q)$
+and $\underline{\rho}_2(q)$ are non-increasing on $[0,1]$.
+At $q=\tfrac12$ the two orders are equally likely, which is the random
+ordering, and the limit is $R_2$~\cite{pearl1982}; at $q=1$ it is
+$\sqrt2$~\cite{knuth1975}; and $\sqrt2$ and $2$ are bounds for every
+model (\Cref{lem:branch}).
+This gives the two chains of inequalities.
+\end{proof}
+
+\begin{remark}[Numerical checks]\label{rem:binarycheck}
+The theorem holds at every depth, so it can be checked on small trees,
+and the checks show where the averaging is needed.
+For $d\le3$ we enumerated all $(2^d)!$ orderings of the leaf ranks and,
+for one node at each depth (the others follow by the symmetry of the
+tree) and each of the $2^{2^d-2}$ best-first/worst-first patterns of the
+other nodes, compared the numbers of leaves read under the two orders at
+that node: the best-first order never reads more, on any single tree.
+From depth $4$ on this fails for single trees: in random samples the
+best-first order reads more in $1.3\%$ of the (tree, pattern, node)
+triples at $d=4$ and $2.2\%$ at $d=5$, by up to $2$ and $4$ leaves, while
+the average over the trees is negative for every pattern sampled, as the
+theorem says.
+The same script compares the rule of \Cref{lem:leafrule}(i) with a direct
+alpha-beta search on random trees of depth up to $5$, including windows
+that tie with leaf values, and the two agree in every case; and a
+discretised form of the recursion \Cref{eq:cb,eq:cw} satisfies
+(P1)--(P4) up to rounding at every height up to $10$.
+The scripts are in the code archive.
+\end{remark}
 
 \section{Safeguarded ordering}\label{sec:s-safeguard}
 
-\begin{proof}[Proof of \Cref*{M-thm:safeguard}]
+\begin{proof}[Proof of \Cref{thm:safeguard}]
 \emph{(i) Consistency.}
 At $(\varepsilon,p)=(0,0)$ the per-node policy is the perfect order with
 probability one, so $\E N_d=\km(b,d)$ and $R(0,0)=\sqrt b$, the limit
@@ -1280,7 +1560,7 @@ best-first with probability at least
 $(1-\varepsilon)(1-p)+\varepsilon/b!$: the trusted, uncorrupted advice is
 best-first, and the safeguard's uniform permutation is best-first with
 probability $1/b!$.
-\Cref{lem:nearperfect} applies with
+\Cref{thm:contam} applies with
 $\eta=1-(1-\varepsilon)(1-p)-\varepsilon/b!\le\varepsilon+p$, which gives
 $\overline{R}(\varepsilon,p)\le r_b(\eta)\le r_b(\varepsilon+p)$ (for
 $\varepsilon+p\le1$) and, since $r_b(\eta)=\sqrt b+O(\eta)$, the
@@ -1293,16 +1573,19 @@ per-node policy is best-first with probability
 $q=\varepsilon/2+(1-\varepsilon)(1-p)$ and the reverse otherwise,
 independently across nodes.
 The law of the search therefore depends on $(\varepsilon,p)$ only through
-$q$, and it is the two-permutation model of \Cref*{M-cor:b2} at that $q$;
+$q$, and it is the two-order model $\mathrm{two}(q)$ of
+\Cref{sec:prelim};
 writing $\rho_2(q)$ for its exponent (limits and $\liminf$/$\limsup$
 alike), $R(\varepsilon,p)=\rho_2(q)$.
 For fixed $p$, $q$ is affine in $\varepsilon$, with slope $p-\tfrac12$,
 and runs from $1-p$ at $\varepsilon=0$ to $\tfrac12$ at $\varepsilon=1$.
 At $p=\tfrac12$ it is $\tfrac12$ for every $\varepsilon$, the uniform
 order, so $R(\varepsilon,\tfrac12)=R_2$ exactly.
+By \Cref{thm:binary}, $\overline{\rho}_2$ and $\underline{\rho}_2$ are
+non-increasing in $q$, so $\overline{R}(\varepsilon,p)$ and
+$\underline{R}(\varepsilon,p)$ are non-decreasing in $\varepsilon$ when
+$p<\tfrac12$ and non-increasing when $p>\tfrac12$; and since
+$q\ge\tfrac12$ when $p\le\tfrac12$ and $q\le\tfrac12$ when
+$p\ge\tfrac12$, they lie in $[\sqrt2,R_2]$ for $p\le\tfrac12$ and in
+$[R_2,2]$ for $p\ge\tfrac12$.
 \end{proof}
-
-\bibliographystyle{plainnat}
-\bibliography{references}
-
-\end{document}

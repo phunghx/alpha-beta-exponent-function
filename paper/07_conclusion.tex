@@ -1,34 +1,41 @@
 \section{Conclusion}\label{sec:conclusion}
 
-The question Marsland and Campbell posed in 1982 has a different answer on
-each scale of ordering quality, for the generative ordering models
-considered here.
-On the absolute scale, ordering noise is asymptotically worthless: for
-every branching factor up to $460$ the exponent is $R_b$ for every
+How much alpha-beta pruning saves on a random game tree depends on the
+scale on which its move ordering is imperfect, and the question that
+Marsland and Campbell posed in 1982 has a different answer on each
+scale.
+On the absolute scale, noise of any size is fatal in the limit.
+For every branching factor up to $460$ the exponent is $R_b$ for every
 positive noise level, the map $\sigma\mapsto\rho_b(\mathrm{abs}(\sigma))$
 is discontinuous at $\sigma=0$, and the crossover to $R_b$, at height
 $\Theta(\log(1/\sigma))$, is governed by the geometric decay of the
 sibling spread.
-On the rank scale, quality behaves the other way at the perfect end: the
-Mallows exponent tends to $\sqrt b$ as $\theta\to\infty$, at an explicit
-exponential rate, lies below $R_b$ beyond an explicit threshold, and
-equals $R_b$ at $\theta=0$.
-The strongly ordered regime that motivated the question lies between
-these ends, where the existence of the limit, its continuity and the
-monotone interpolation remain conjectural (\Cref{conj:dichotomy},
-\Cref{conj:mono}); the $b=2$ case, in which the whole family is one
-function $\rho_2(q)$, is the simplest open instance.
-For safeguarded ordering advice the frontier is consistent, degrades
-gracefully, is nullified at full mixing, and at $b=2$ reduces to the
-one-parameter family of the Mallows case.
+On the rank scale the cost is robust: over the contamination
+neighbourhood of the best-first order of rate $\eta$, whatever the
+contaminating order, the exponent is at most $r_b(\eta)$, which tends to
+$\sqrt b$ as $\eta\to0$.
+The Mallows exponent therefore tends to $\sqrt b$ as $\theta\to\infty$,
+at an explicit exponential rate, lies below $R_b$ beyond an explicit
+threshold, and equals $R_b$ at $\theta=0$.
+On binary trees the expected cost is monotone in the reliability of the
+order at every node, so the $b=2$ Mallows exponent stays in
+$[\sqrt2,R_2]$ and the safeguarded frontier rises or falls with the
+mixing rate according to whether the advice is better or worse than
+random order.
+The strongly ordered regime that motivated the question lies in the
+interior of the rank scale, where the existence of the limit and its
+continuity remain conjectural for every $b$, as does the monotone
+interpolation for $b\ge3$ (\Cref{conj:dichotomy}, \Cref{conj:mono}).
 The measurements agree with this picture: the sibling spread decays
-geometrically, the absolute-scale exponents drift toward $R_b$ with depth,
+geometrically, the absolute-scale exponents drift towards $R_b$ with depth,
 and the safeguarded frontiers at depths $16$, $20$ and $24$ collapse onto
-one curve in $q$.
+one monotone curve in $q$.
 
-The practical consequence is a change of measure, and it is a necessity
-rather than a convenience: a scale-free, rank-scale ordering model is what
-the asymptotic cost of alpha-beta responds to.
+The practical consequence is a change of scale, and it is a necessity
+rather than a convenience: what the asymptotic cost of
+alpha-beta responds to is how often the order is right, not how large
+the errors in the values are.
 Measured on the rank scale, a nearly perfect ordering gives an exponent
-near $\sqrt b$; measured on the absolute scale, the exponent is the
-random-ordering value, however good the ordering appears.
+near $\sqrt b$, with a guarantee that needs no model of its errors;
+measured on the absolute scale, it gives the random-ordering value,
+however good it appears.

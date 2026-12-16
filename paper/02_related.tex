@@ -4,8 +4,9 @@ The theory of alpha-beta on random game trees is settled, whereas
 imperfect ordering has, to our knowledge, a single analytic
 treatment---Reinefeld and Marsland's minimal-window
 model~\cite{reinefeld1987}---and one named open problem, from 1982.
-We place each in turn, and then the algorithms-with-predictions line that
-the safeguarded frontier joins.
+We consider each in turn, then the probabilistic theory of minimax trees
+and the study of heuristic errors in game-tree search, and then the
+algorithms-with-predictions line that the safeguarded frontier joins.
 
 Pearl's programme of probabilistic analysis of game-searching
 strategies~\cite{pearl1980,pearl1982} derives the random-ordering exponent
@@ -51,9 +52,32 @@ alpha-beta on random trees has a solid theoretical basis, whereas for
 strongly ordered trees only empirical data exist.
 For $b=2$, where the Mallows model reduces to a two-permutation mixture
 (\Cref{cor:b2}), a single such constant pins down a unique point on the
-curve.
+curve, and \Cref{thm:binary} places that point between $\sqrt2$ and
+$R_2$.
 The empirical line continues with the best-first fixed-depth experiments of
 Plaat, Schaeffer, Pijls and de~Bruin~\cite{plaat1996}.
+
+The probabilistic theory of minimax trees with random leaves concerns
+the value of the game rather than the cost of computing it.
+On the uniform tree with iid leaves, the root value obeys a limit law
+under a suitable rescaling~\cite{akn2005}, and minimax recursions on
+Galton--Watson trees with iid leaves admit several kinds of limit for the
+game value, depending on the offspring law~\cite{martin2019}.
+Our analysis uses the first of these in the bounds on the spread of sibling values
+(\Cref{lem:spread}).
+
+Errors in heuristic information have been studied in game-tree search
+mainly for their effect on the decision, and not on the cost.
+The pathology literature shows that on certain classes of game trees
+searching deeper degrades the decision, and investigates
+why~\cite{nau1982,pearl1983}: the errors of the heuristic values can be
+amplified as minimax backs them up.
+Our absolute-noise model puts an error of that kind on the values that
+rank the moves, and \Cref{thm:crossover} is its counterpart for the
+cost: alpha-beta is exact under any order, so the noise leaves the value
+of the search untouched, and it destroys the saving.
+To our knowledge the cost of a pruning search has not been analysed
+under a generative model of either kind of ordering error.
 
 The modern line is algorithms with predictions, in which an algorithm
 given machine-learned advice should improve as the error of the advice
